@@ -134,7 +134,10 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
     const reducedMotion=typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function applyCurrentDr(){const s=current.current;if(!drOverlay||s.module!=='mechanism'||s.detail)return;const r=selectScenario(s.drScenario);if(r.ok)applyDrOverlay(drOverlay.parts,drOverlay.systems,r.state);}
     const vec=new THREE.Vector3();
-    const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();prev=null;};
+    // Resizing (e.g. opening the inspector) keeps the current pose; only the very first
+    // size before any framing may trigger a full frame.
+    let framedOnce=false;
+    const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(!framedOnce)prev=null;};
     const ro=new ResizeObserver(resize);ro.observe(el);resize();
     const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();let down={x:0,y:0};let activePointers=0,multitouch=false;
     function pointerDown(e:PointerEvent){focusAnim=null;activePointers++;if(activePointers>1)multitouch=true;down={x:e.clientX,y:e.clientY};}
@@ -308,7 +311,7 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
         caps.traverse(o=>{if(o instanceof THREE.Mesh){const m=o.material as THREE.MeshStandardMaterial;m.opacity=o.userData.id===s.selected?s.opacity:1;m.transparent=m.opacity<1;m.depthWrite=m.opacity>.85;}});
         // Probe for QA: number of meshes currently in the scene graph (duplicates show up here).
         let meshCount=0;scene.traverse(o=>{if(o instanceof THREE.Mesh)meshCount++;});el.dataset.meshes=String(meshCount);el.dataset.view=s.detail?'detail:'+s.detail:s.view;
-        prev=s;
+        prev=s;framedOnce=true;
       }
       if(capDue&&now>=capDue){
         capDue=0;scene.remove(caps);disposeObject(caps);caps=buildSectionCaps(eye.root,clip);scene.add(caps);cappedIds.clear();caps.children.forEach(c=>cappedIds.add(c.userData.id));el.dataset.caps=String(cappedIds.size);

@@ -84,7 +84,7 @@ export const anatomyTopic: EvidenceTopic = {
       ],
       scope: 'Aksi utama sederhana; aksi sekunder rektus vertikal dan peran pulley tidak dimodelkan.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Tabel aksi di modul motilitas (Tahap 05) dan uji sembilan arah pandang memakai pemetaan ini.',
-      code: ['components/atlas/orbitContent.ts'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
+      code: ['components/atlas/orbitContent.ts', 'lib/domain/neuro/motility.ts#temporalSign'], test: ['tests/evidence/anatomy.test.ts', 'tests/neuro/motility.test.ts'], review: 'source-checked',
     },
     {
       id: 'C-ORBIT-001', scene: 'atlas/orbit', structure: 'nasolacrimal',

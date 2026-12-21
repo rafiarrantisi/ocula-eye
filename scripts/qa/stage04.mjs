@@ -8,7 +8,7 @@ mkdirSync(`${OUT}/screens`, { recursive: true }); mkdirSync(`${OUT}/logs`, { rec
 let page = await launch({ width: 1366, height: 768 });
 const rec = recorder();
 const shot = n => page.screenshot(`${OUT}/screens/${n}.png`);
-const open = async q => { await page.goto(`${BASE}/ajar${q}`, 1200); await page.waitFor(`document.querySelector('.teach-app .stage-visual svg')`, 30000); await page.sleep(500); };
+const open = async q => { await page.goto(`${BASE}/ajar${q}`, 1200); const sc = new URLSearchParams(q).get('scene'); await page.waitFor(sc ? `document.querySelector('.teach-app[data-scene="${sc}"] .stage-visual svg')` : `document.querySelector('.teach-app .stage-visual svg')`, 30000); await page.sleep(500); };
 const snap = () => page.eval(`return {step:document.querySelector('.teach-app').dataset.step, svg:document.querySelector('.stage-visual').innerHTML.replace(/<!-- -->/g,'').replace(/stroke-dashoffset="[^"]*"/g,''), title:document.querySelector('.strip-step h1').innerText, pred:document.querySelector('.prediction .q')?.innerText??'', cue:document.querySelector('.stage-cue').innerText, url:location.search};`);
 const key = async (k, c, kc) => { await page.key(k, c, kc); await page.sleep(450); };
 

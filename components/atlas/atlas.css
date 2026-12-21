@@ -350,3 +350,4 @@ html.ocula-light .chrome-toggle{color:#36505b}html.ocula-light .chrome-toggle:ho
 @media(max-width:1050px){.stage-layout .workspace,.stage-layout.library-open .workspace{grid-template-columns:minmax(0,1fr)}.stage-layout.info-open .workspace,.stage-layout.library-open.info-open .workspace{grid-template-columns:minmax(0,1fr) 310px}.stage-layout .sidebar{display:flex!important}.stage-layout .viewer-bar-end .chrome-toggle:first-child{display:none}}
 @media(max-width:720px){.chrome-toggle{padding:0 8px;font-size:12px}.live-3d{display:none}}
 html.ocula-light .view-switch{background:#f4f7f8;border-color:#cfdadf;box-shadow:none}
+.legacy-links{font-size:10px;color:#7f93a1}.legacy-links a{color:inherit;text-decoration:underline}
