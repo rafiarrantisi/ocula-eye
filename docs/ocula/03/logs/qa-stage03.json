@@ -1,0 +1,44 @@
+{
+  "base": "http://localhost:5173",
+  "date": "2026-12-21T10:55:26.383Z",
+  "pass": 6,
+  "fail": 0,
+  "results": [
+    {
+      "id": "03-1",
+      "name": "Optics: three conditions match independent calculation in the UI",
+      "status": "PASS",
+      "evidence": "AL 25.2: UI −2.68 D, independen −2.68 D | AL 23.2: UI +2.70 D, independen +2.70 D | AL 24.2: UI −0.01 D, independen −0.01 D · koreksi −2,75 D: \"Bayangan di retina (sisa 0.03 mm, ≤0,125 D)\" (toleransi 0,01 D ditetapkan sebelum tes)"
+    },
+    {
+      "id": "03-2",
+      "name": "Aqueous: one control changes output; out-of-domain URL input yields no spurious number",
+      "status": "PASS",
+      "evidence": "default \"15.7 mmHg\" → C 0,15: \"22.3 mmHg\"; URL p.C=5&p.F=-1 ditolak → kembali default (15.7 mmHg), URL dibersihkan"
+    },
+    {
+      "id": "03-3",
+      "name": "Animation: pause, then step forward/back one is deterministic and labelled illustrative",
+      "status": "PASS",
+      "evidence": "langkah 2→3→2; SVG setelah mundur identik dengan muat segar langkah 2; isyarat: \"Skematik kualitatif sel batang · tidak berskala · waktu ilustratif\""
+    },
+    {
+      "id": "03-4",
+      "name": "Reset after changing every parameter reproduces the baseline exactly",
+      "status": "PASS",
+      "evidence": "SVG dan readout identik dengan baseline; URL setelah reset: ?scene=optics&v=1"
+    },
+    {
+      "id": "03-6",
+      "name": "Desktop 1366 and projector 1024: drawer closes without losing place",
+      "status": "PASS",
+      "evidence": "drawer buka/tutup, tetap di langkah 4; 1024×768 panggung 948×455 tanpa overflow horizontal"
+    },
+    {
+      "id": "03-x",
+      "name": "No uncaught errors",
+      "status": "PASS",
+      "evidence": "konsol bersih"
+    }
+  ]
+}

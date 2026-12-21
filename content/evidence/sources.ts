@@ -63,6 +63,17 @@ export const S = {
     accessed: ACCESSED,
     accessScope: 'full-text',
   },
+  goel2010: {
+    id: 'goel-2010-aqueous',
+    kind: 'review',
+    title: 'Aqueous Humor Dynamics: A Review',
+    authors: 'Goel M, Picciani RG, Lee RK, Bhattacharya SK',
+    container: 'Open Ophthalmol J 2010;4:52-59 (PMC3032230). Read for aqueous pack v0.1.0 on 2026-09-15; not re-read in GOAL 03',
+    year: 2010,
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3032230/',
+    accessed: '2026-09-15',
+    accessScope: 'full-text',
+  },
   arizonaSchematicEye: {
     id: 'arizona-schematic-eyes',
     kind: 'textbook',

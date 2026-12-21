@@ -1,0 +1,13 @@
+refraction {'id': 'refraction-AL24.197', 'axialLengthMm': 24.197, 'vertexMm': 12, 'ocularD': -0.0001, 'spectacleD': -0.0001}
+refraction {'id': 'refraction-AL25.197', 'axialLengthMm': 25.197, 'vertexMm': 12, 'ocularD': -2.5739, 'spectacleD': -2.6672}
+refraction {'id': 'refraction-AL23.197', 'axialLengthMm': 23.197, 'vertexMm': 12, 'ocularD': 2.8154, 'spectacleD': 2.7116}
+refraction {'id': 'refraction-AL26.5', 'axialLengthMm': 26.5, 'vertexMm': 12, 'ocularD': -5.6134, 'spectacleD': -6.0772}
+refraction {'id': 'refraction-AL22.0', 'axialLengthMm': 22.0, 'vertexMm': 12, 'ocularD': 6.5541, 'spectacleD': 6.0179}
+image {'id': 'image-AL24.197-objNone-A0', 'axialLengthMm': 24.197, 'objectDistanceM': None, 'accommodationD': 0, 'imageFromVertexMm': 24.197}
+image {'id': 'image-AL24.197-obj0.4-A0', 'axialLengthMm': 24.197, 'objectDistanceM': 0.4, 'accommodationD': 0, 'imageFromVertexMm': 25.163}
+image {'id': 'image-AL24.197-obj0.4-A2.49', 'axialLengthMm': 24.197, 'objectDistanceM': 0.4, 'accommodationD': 2.49, 'imageFromVertexMm': 24.197}
+image {'id': 'image-AL25.197-objNone-A0', 'axialLengthMm': 25.197, 'objectDistanceM': None, 'accommodationD': 0, 'imageFromVertexMm': 24.197}
+image {'id': 'image-AL23.197-obj1.0-A1.0', 'axialLengthMm': 23.197, 'objectDistanceM': 1.0, 'accommodationD': 1.0, 'imageFromVertexMm': 24.1964}
+corrected {'id': 'corrected-AL25.197-objNone-L-2.667', 'axialLengthMm': 25.197, 'objectDistanceM': None, 'lensPowerD': -2.667, 'vertexMm': 12, 'imageFromVertexMm': 25.1969}
+corrected {'id': 'corrected-AL23.197-objNone-L2.712', 'axialLengthMm': 23.197, 'objectDistanceM': None, 'lensPowerD': 2.712, 'vertexMm': 12, 'imageFromVertexMm': 23.1969}
+corrected {'id': 'corrected-AL25.197-obj0.5-L-2.667', 'axialLengthMm': 25.197, 'objectDistanceM': 0.5, 'lensPowerD': -2.667, 'vertexMm': 12, 'imageFromVertexMm': 25.9766}
