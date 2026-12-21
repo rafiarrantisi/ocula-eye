@@ -1,0 +1,22 @@
+rev a1642c1
+v24.13.0
+npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.is
+npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.is
+
+added 725 packages in 3m
+npm ci exit 0
+
+  Build complete. Run `vinext start` to start the production server.
+
+build exit 0
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 23 passed (24)
+      Tests  3 failed | 256 passed | 1 skipped (260)
+evidence:validate passed (ocula-evidence v0.1.0: 2 sources, 7 claims, 1 structure links).
+evidence exit 0
+
+# Catatan analisis (ditambahkan setelah run)
+# 3 tes gagal = tests/pilot/validate.test.ts (alat lama PART06). Penyebab: membaca
+# lab-demo/private/private-pack.json yang di-.gitignore (baris 51) dan hanya ada
+# setelah generator demo dijalankan; checkout bersih tidak memilikinya.
+# Di working copy pemilik (berkas ada) seluruh 259 tes lulus. Tidak terkait tahap 01.
