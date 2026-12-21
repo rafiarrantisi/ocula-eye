@@ -41,9 +41,23 @@ export function hasEvidence(structure: string) {
   return claimsForStructure(evidenceRegistry, structure).length > 0;
 }
 
-export default function EvidenceInspector({ structure, structureName, lang, onClose }: { structure: string; structureName: string; lang: Lang; onClose: () => void }) {
+export interface EvidenceInspectorProps {
+  /** Atlas structure whose linked claims are shown. */
+  structure?: string;
+  /** Explicit claim IDs (teaching steps); takes precedence over `structure`. */
+  claimIds?: string[];
+  structureName: string;
+  lang: Lang;
+  onClose: () => void;
+}
+
+export function claimsByIds(ids: string[]) {
+  return ids.map(id => evidenceRegistry.claims.find(c => c.id === id)).filter((c): c is NonNullable<typeof c> => Boolean(c));
+}
+
+export default function EvidenceInspector({ structure, claimIds, structureName, lang, onClose }: EvidenceInspectorProps) {
   const t = T[lang];
-  const claims = claimsForStructure(evidenceRegistry, structure);
+  const claims = claimIds ? claimsByIds(claimIds) : claimsForStructure(evidenceRegistry, structure ?? '');
   const panel = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);

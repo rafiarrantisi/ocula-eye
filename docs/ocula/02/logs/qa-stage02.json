@@ -1,0 +1,50 @@
+{
+  "base": "http://localhost:5173",
+  "date": "2026-12-21T10:36:58.010Z",
+  "pass": 7,
+  "fail": 0,
+  "results": [
+    {
+      "id": "02-1",
+      "name": "Opening at 1366x768: model dominant, no prose or panels",
+      "status": "PASS",
+      "evidence": "viewport 80.8% layar; sidebar/inspector/judul/dialog tersembunyi; paragraf di kanvas: 0"
+    },
+    {
+      "id": "02-2",
+      "name": "Section plane through three orientations keeps labels/caps/picking in sync",
+      "status": "PASS",
+      "evidence": "Sagital: 10 cap, label sclera/retina/cornea/lens/optic; Koronal: 3 cap, label sclera/retina/optic; Aksial: 11 cap, label sclera/retina/cornea/lens/optic. Picking menolak titik di sisi terpotong (EyeScene: clip.distanceToPoint > -1e-5)."
+    },
+    {
+      "id": "02-3",
+      "name": "Right/left swap mirrors landmarks and orientation labels",
+      "status": "PASS",
+      "evidence": "kanan: \"MATA KANAN GLOBE 360°\" / \"OCULUS DEXTER Model anatomis skematik\"; kiri: \"MATA KIRI GLOBE 360°\" / \"OCULUS SINISTER Model anatomis skematik\"; anchor cermin diuji di validate-landmarks (#side-mirror, #disc-nasal)"
+    },
+    {
+      "id": "02-4",
+      "name": "Retina micro view shows scale cue and returns to the previous camera",
+      "status": "PASS",
+      "evidence": "sebelum -0.119,0.079,4.741,-0.217,0,0; detail 0.65,0.04,1.949,0.6,0,-0.45 (\"Detail retina · skala skematik\"); kembali -0.119,0.079,4.741,-0.217,0,0 (identik)"
+    },
+    {
+      "id": "02-5",
+      "name": "Isolate, explode, reset restores transforms without duplicates",
+      "status": "PASS",
+      "evidence": "mesh 406 → 407 (isolasi+exploded) → 406 setelah reset; tampilan cutaway; kamera kembali 2.151,1.093,3.962,-0.217,0,0"
+    },
+    {
+      "id": "02-7",
+      "name": "Three fixed angles on dark and light backgrounds",
+      "status": "PASS",
+      "evidence": "6 frame pembanding: 02-7-dark-oblique, 02-7-dark-front, 02-7-dark-side, 02-7-light-oblique, 02-7-light-front, 02-7-light-side"
+    },
+    {
+      "id": "02-x",
+      "name": "No uncaught errors during the run",
+      "status": "PASS",
+      "evidence": "konsol bersih"
+    }
+  ]
+}

@@ -319,3 +319,34 @@ html.ocula-light .mech-question>button.incorrect{background:#f7ddd8;border-color
 .evidence-locator,.evidence-read{opacity:.7}
 .evidence-gap{margin:6px 0 0;font-size:11.5px;opacity:.75}
 .evidence-drawer footer{margin-top:12px;font-size:11.5px;opacity:.75}
+
+/* GOAL 02 screen contract: model owns the stage; panels open on demand. */
+.stage-layout .workspace{grid-template-columns:minmax(0,1fr)}
+.stage-layout.library-open .workspace{grid-template-columns:254px minmax(0,1fr)}
+.stage-layout.info-open .workspace{grid-template-columns:minmax(0,1fr) 332px}
+.stage-layout.library-open.info-open .workspace{grid-template-columns:254px minmax(0,1fr) 332px}
+.stage-layout:not(.library-open) .sidebar{display:none}
+.stage-layout:not(.info-open) .inspector{display:none}
+.stage-layout .scene-heading h1,.stage-layout .scene-heading>p:not(.eyebrow){display:none}
+.stage-layout .lesson-dock.anatomy{display:none}
+.stage-layout .lesson-dock{min-height:0;padding-top:14px;padding-bottom:14px}
+.stage-layout .view-switch{top:58px}
+.stage-layout .flow-legend{top:110px}
+.chrome-toggle{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);font-size:12.5px;color:#b7c6cf;background:transparent;cursor:pointer;white-space:nowrap}
+.chrome-toggle:hover{background:#1d2932;color:#e3ecef}
+.chrome-toggle.active{background:#22332f;border-color:#4b6b5a;color:#d7eadf}
+.chrome-toggle:focus-visible,.projection-exit:focus-visible{outline:2px solid #8fd0c2;outline-offset:2px}
+.chrome-sub{max-width:120px;overflow:hidden;text-overflow:ellipsis;opacity:.7;padding-left:6px;border-left:1px solid var(--line)}
+.viewer-bar-end{display:flex;align-items:center;gap:8px}
+html.ocula-light .chrome-toggle{color:#36505b}html.ocula-light .chrome-toggle:hover{background:#e9f0f1;color:#132a33}html.ocula-light .chrome-toggle.active{background:#dcebe3;border-color:#8db9a2;color:#163626}
+/* Projection: one action hides chrome and labels; orientation and schematic cues stay. */
+.projection-mode .app-header,.projection-mode .app-footer,.projection-mode .viewer-bar,.projection-mode .sidebar,.projection-mode .inspector,.projection-mode .lesson-dock,.projection-mode .view-switch,.projection-mode .camera-tools,.projection-mode .camera-preset,.projection-mode .explore-hint,.projection-mode .flow-legend,.projection-mode .scene-heading,.projection-mode .model-labels,.projection-mode .tour-card{display:none!important}
+.projection-mode .workspace{grid-template-columns:minmax(0,1fr)!important}
+.projection-mode .viewport{min-height:100dvh}
+.projection-exit{position:absolute;top:16px;right:16px;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid rgba(160,190,200,.35);background:rgba(10,18,24,.72);color:#dfe9ec;font-size:13px;cursor:pointer;opacity:.55;transition:opacity .2s}
+.projection-exit:hover,.projection-exit:focus-visible{opacity:1}
+.projection-exit kbd{font:11px Consolas,monospace;padding:1px 5px;border:1px solid rgba(160,190,200,.4);border-radius:4px}
+@media(max-width:1250px){.chrome-sub{display:none}}
+@media(max-width:1050px){.stage-layout .workspace,.stage-layout.library-open .workspace{grid-template-columns:minmax(0,1fr)}.stage-layout.info-open .workspace,.stage-layout.library-open.info-open .workspace{grid-template-columns:minmax(0,1fr) 310px}.stage-layout .sidebar{display:flex!important}.stage-layout .viewer-bar-end .chrome-toggle:first-child{display:none}}
+@media(max-width:720px){.chrome-toggle{padding:0 8px;font-size:12px}.live-3d{display:none}}
+html.ocula-light .view-switch{background:#f4f7f8;border-color:#cfdadf;box-shadow:none}

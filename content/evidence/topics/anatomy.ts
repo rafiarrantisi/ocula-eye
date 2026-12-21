@@ -1,0 +1,112 @@
+import type { EvidenceTopic } from '../../../lib/domain/evidence/schema.ts';
+import { S } from '../sources.ts';
+
+// Gross anatomy and orbit (GOAL 02). Measured items are checked against the
+// built geometry by scripts/validate-landmarks.mjs.
+export const anatomyTopic: EvidenceTopic = {
+  id: 'anatomy',
+  sources: [S.eye, S.accommodation, S.eom, S.cn3, S.cn4palsy, S.cn6palsy],
+  claims: [
+    {
+      id: 'C-GLOBE-001', scene: 'atlas/globe', structure: 'sclera',
+      text: { id: 'Bola mata dewasa berdiameter sekitar 2,5 cm; hanya sekitar seperenamnya terpapar, sisanya terlindung orbita.', en: 'The adult eyeball measures about 2.5 cm in diameter; only about one sixth is exposed, the rest sits in the orbit.' },
+      refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › Anatomy and Function of the Eyeball', quote: 'The adult eyeball measures about 2.5 centimeters in diameter and only one-sixth of the eyeball is exposed' }],
+      scope: 'Ukuran kasar dewasa; bukan biometri populasi.', uncertainty: 'moderate', representation: 'representative',
+      designImplication: 'Sklera model berjari-jari 1 unit (12 mm), diameter 24 mm; panjang aksial default 24 mm. Validator menerima 22–26 mm.',
+      code: ['components/atlas/geometry.ts#sclera'], test: ['scripts/validate-landmarks.mjs#globe-diameter'], review: 'source-checked',
+      corroborationGap: 'Hanya ukuran kasar; sumber biometri (mis. data IOLMaster populasi Asia) belum dibaca.',
+    },
+    {
+      id: 'C-GLOBE-002', scene: 'atlas/globe', structure: 'choroid',
+      text: { id: 'Dinding bola mata terdiri atas tiga lapis: tunika fibrosa (kornea, sklera), tunika vaskular/uvea (koroid, badan siliaris, iris), dan retina di paling dalam.', en: 'The eyeball wall has three coats: the fibrous tunic (cornea, sclera), the vascular tunic or uvea (choroid, ciliary body, iris), and the innermost retina.' },
+      refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › Anatomy and Function of the Eyeball', quote: 'the wall of the eyeball is composed of three layers: the fibrous tunic, the vascular tunic, and the retina' }],
+      scope: 'Organisasi makro dinding globe.', uncertainty: 'low', representation: 'schematic',
+      designImplication: 'Sklera, koroid, dan retina dibangun sebagai cangkang bersarang (r 1,000 > 0,968 > 0,941); ketebalan diperbesar dan dinyatakan skematik.',
+      code: ['components/atlas/geometry.ts#sclera', 'components/atlas/geometry.ts#choroid', 'components/atlas/geometry.ts#retina'], test: ['scripts/validate-landmarks.mjs#coat-order'], review: 'source-checked',
+      corroborationGap: 'Relasi dasar; sumber histologi kedua belum dibaca.',
+    },
+    {
+      id: 'C-GLOBE-003', scene: 'atlas/orbit', structure: 'conjunctiva',
+      text: { id: 'Konjungtiva menutupi sklera anterior tetapi tidak menutupi kornea.', en: 'The conjunctiva covers the sclera but does not cover the cornea.' },
+      refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › Functions of the Accessory Structures', quote: 'The conjunctiva is a thin, protective mucous that covers the sclera of the eye. It does not cover the cornea' }],
+      scope: 'Konjungtiva bulbar pada mata normal.', uncertainty: 'low', representation: 'representative',
+      designImplication: 'Profil konjungtiva dimulai di limbus (r ≥ 0,529 unit) dan tidak boleh masuk ke jendela kornea.',
+      code: ['components/atlas/orbitGeometry.ts#conjunctiva'], test: ['scripts/validate-landmarks.mjs#conjunctiva-spares-cornea'], review: 'source-checked',
+      corroborationGap: 'Sumber kedua belum dibaca.',
+    },
+    {
+      id: 'C-LENS-001', scene: 'atlas/globe', structure: 'lens',
+      text: { id: 'Lensa terletak di belakang pupil dan iris, tergantung pada badan siliaris melalui serabut zonula; kontraksi otot siliaris mengubah bentuk lensa untuk penglihatan dekat.', en: 'The lens lies behind the pupil and iris, suspended from the ciliary body by zonular fibres; ciliary muscle activity changes lens shape for near vision.' },
+      refs: [
+        { sourceId: S.eye.id, locator: 'Structure and Function › lens paragraph', quote: 'The lens is located in the cavity of the eyeball, behind the pupil and iris. It is suspended from ciliary body muscles via zonule fibers' },
+        { sourceId: S.accommodation.id, locator: 'Mechanism (Helmholtz/capsular theory)', quote: 'contraction of the ciliary muscle, releasing the tension on zonules that “fatten” the lens' },
+      ],
+      scope: 'Posisi dan suspensi lensa; teori Helmholtz sebagai model utama.', uncertainty: 'low', representation: 'representative',
+      designImplication: 'Kutub anterior lensa harus di posterior bidang iris; zonula menghubungkan ekuator lensa ke prosesus siliaris.',
+      code: ['components/atlas/geometry.ts#lens', 'components/atlas/geometry.ts#zonules'], test: ['scripts/validate-eye.mjs', 'scripts/validate-landmarks.mjs#lens-behind-iris'], review: 'source-checked',
+    },
+    {
+      id: 'C-RETINA-001', scene: 'atlas/globe', structure: 'retina',
+      text: { id: 'Diskus optik adalah bintik buta karena tidak memiliki sel batang maupun kerucut; fovea di tengah makula hanya berisi kerucut dan merupakan area ketajaman tertinggi.', en: 'The optic disc is the blind spot because it has no rods or cones; the fovea at the centre of the macula contains only cones and gives the highest acuity.' },
+      refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › retina paragraph', quote: 'the optic disk, also called the blind spot because it contains no rod or cone cells' }],
+      scope: 'Topografi retina posterior.', uncertainty: 'low', representation: 'schematic',
+      designImplication: 'Diskus optik ditempatkan nasal terhadap makula (anchor optic z < 0 pada mata kanan, cermin pada mata kiri).',
+      code: ['components/atlas/geometry.ts#optic:[-1.30'], test: ['scripts/validate-landmarks.mjs#disc-nasal'], review: 'source-checked',
+      corroborationGap: 'Letak nasal diskus belum dikutip dari sumber kedua; konsisten dengan bintik buta 10–20° temporal pada lapang pandang (C-VF-001).',
+    },
+    {
+      id: 'C-EOM-001', scene: 'atlas/orbit', structure: 'rectus-medial',
+      text: { id: 'Otot rektus berinsersi pada jarak berbeda dari limbus (spiral Tillaux): medial 5,5 mm, inferior 6,5 mm, lateral 6,9 mm, superior 7,7 mm.', en: 'The recti insert at increasing distances from the limbus (spiral of Tillaux): medial 5.5, inferior 6.5, lateral 6.9, superior 7.7 mm.' },
+      refs: [{ sourceId: S.eom.id, locator: 'Muscles, paragraph 1', quote: 'the medial rectus inserts at 5.5 mm from the limbus, the inferior rectus inserts at 6.5 mm' }],
+      scope: 'Nilai rata-rata anatomi dewasa.', uncertainty: 'moderate', representation: 'measured',
+      designImplication: 'Titik insersi model diukur sebagai busur pada sklera dari limbus; toleransi ±0,5 mm dan urutan MR < IR < LR < SR wajib.',
+      code: ['components/atlas/orbitGeometry.ts#recti'], test: ['scripts/validate-landmarks.mjs#rectus-insertions'], review: 'source-checked',
+      corroborationGap: 'Nilai klasik; sumber morfometri primer belum dibaca.',
+    },
+    {
+      id: 'C-EOM-002', scene: 'atlas/orbit', structure: 'rectus-lateral',
+      text: { id: 'Persarafan: CN III divisi superior (rektus superior, levator) dan inferior (rektus medial, rektus inferior, oblik inferior); oblik superior oleh CN IV; rektus lateral oleh CN VI.', en: 'Innervation: CN III superior division (superior rectus, levator) and inferior division (medial rectus, inferior rectus, inferior oblique); superior oblique by CN IV; lateral rectus by CN VI.' },
+      refs: [
+        { sourceId: S.eom.id, locator: 'Nerves', quote: 'The superior oblique is innervated by cranial nerve IV (trochlear), while the lateral rectus is innervated by cranial nerve VI' },
+        { sourceId: S.cn6palsy.id, locator: 'Introduction / Anatomy', quote: 'it innervates the lateral rectus muscle responsible for eye abduction' },
+      ],
+      scope: 'Persarafan otot ekstraokular. Konflik sumber: NBK482428 bagian Muscles menukar CN IV/VI; diputuskan dengan NBK519565 dan NBK482177.', uncertainty: 'low', representation: 'qualitative',
+      designImplication: 'Teks inspector otot memakai persarafan ini; bab NBK482428 tidak dipakai untuk persarafan otot.',
+      code: ['components/atlas/orbitContent.ts'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
+    },
+    {
+      id: 'C-EOM-003', scene: 'neuro/motility', structure: 'rectus-superior',
+      text: { id: 'Aksi dari posisi primer: rektus superior elevasi, rektus medial adduksi, rektus inferior depresi, rektus lateral abduksi; oblik inferior elevasi saat adduksi dan ekstorsi; oblik superior intorsi, depresi, abduksi.', en: 'From primary position: superior rectus elevates, medial rectus adducts, inferior rectus depresses, lateral rectus abducts; inferior oblique elevates in adduction and extorts; superior oblique intorts, depresses and abducts.' },
+      refs: [
+        { sourceId: S.cn3.id, locator: 'Structure and Function (somatic functions)', quote: 'The superior rectus elevates the eye from the primary (straight-ahead) position. The medial rectus adducts the eye' },
+        { sourceId: S.cn4palsy.id, locator: 'History and Physical', quote: 'The main actions of the superior oblique muscle are intorsion, depression, and abduction of the eye' },
+        { sourceId: S.cn6palsy.id, locator: 'Introduction', quote: 'responsible for ipsilateral eye abduction' },
+      ],
+      scope: 'Aksi utama sederhana; aksi sekunder rektus vertikal dan peran pulley tidak dimodelkan.', uncertainty: 'low', representation: 'qualitative',
+      designImplication: 'Tabel aksi di modul motilitas (Tahap 05) dan uji sembilan arah pandang memakai pemetaan ini.',
+      code: ['components/atlas/orbitContent.ts'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
+    },
+    {
+      id: 'C-ORBIT-001', scene: 'atlas/orbit', structure: 'nasolacrimal',
+      text: { id: 'Air mata dari kelenjar lakrimal mengalir ke permukaan, masuk punkta, kanalikuli, sakus lakrimal, lalu duktus nasolakrimal ke rongga hidung.', en: 'Tears from the lacrimal gland cross the surface, enter the puncta, canaliculi and lacrimal sac, then the nasolacrimal duct into the nasal cavity.' },
+      refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › lacrimal apparatus paragraph', quote: 'The two lacrimal canals lead to the lacrimal sac and then into the nasolacrimal duct' }],
+      scope: 'Urutan drainase lakrimal.', uncertainty: 'low', representation: 'schematic',
+      designImplication: 'Struktur lakrimal dimodelkan berurutan puncta → kanalikuli → sakus → duktus; kaliber ditonjolkan.',
+      code: ['components/atlas/orbitGeometry.ts#lacrimal'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
+      corroborationGap: 'Sumber kedua belum dibaca.',
+    },
+  ],
+  structures: [
+    { structure: 'sclera', claims: ['C-GLOBE-001', 'C-GLOBE-002'] },
+    { structure: 'choroid', claims: ['C-GLOBE-002'] },
+    { structure: 'retina', claims: ['C-GLOBE-002', 'C-RETINA-001'] },
+    { structure: 'optic', claims: ['C-RETINA-001'] },
+    { structure: 'conjunctiva', claims: ['C-GLOBE-003'] },
+    { structure: 'lens', claims: ['C-LENS-001'] },
+    { structure: 'zonules', claims: ['C-LENS-001'] },
+    { structure: 'ciliary', claims: ['C-LENS-001'] },
+    ...(['rectus-medial', 'rectus-inferior', 'rectus-lateral', 'rectus-superior'] as const).map(structure => ({ structure, claims: ['C-EOM-001', 'C-EOM-002', 'C-EOM-003'] })),
+    ...(['oblique-superior', 'oblique-inferior', 'levator'] as const).map(structure => ({ structure, claims: ['C-EOM-002', 'C-EOM-003'] })),
+    ...(['lacrimal-gland', 'puncta', 'canaliculi', 'lacrimal-sac', 'nasolacrimal'] as const).map(structure => ({ structure, claims: ['C-ORBIT-001'] })),
+  ],
+};

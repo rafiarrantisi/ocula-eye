@@ -5,7 +5,7 @@ import {Eye,EyeOff,Layers3,BookOpen,ArrowUpRight,ChevronRight,ChevronLeft,Rotate
 import {Button} from '@/components/ui/button';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {Slider} from '@/components/ui/slider';
-import EyeScene,{type CameraRequest} from './EyeScene';
+import EyeScene,{type CameraRequest,type SceneApi} from './EyeScene';
 import EvidenceInspector,{hasEvidence} from './EvidenceInspector';
 import {parseSceneUrl,mergeSceneSearch,type CameraView,type UiLang,type PanelId} from '../../lib/domain/sceneUrl';
 import MechanismLesson, { SCENARIO_ID } from '../learning/MechanismLesson';
@@ -51,6 +51,9 @@ export default function Explorer(){
   // Teaching-state contract: selection, side, camera, language, panel <-> URL.
   const [lang,setLang]=useState<UiLang>('id'),[panel,setPanel]=useState<PanelId>('none');
   const [cameraRequest,setCameraRequest]=useState<CameraRequest|null>(null),[urlReady,setUrlReady]=useState(false);
+  // Screen contract (GOAL 02): the model owns the stage; library, inspector and projection are on demand.
+  const [libraryOpen,setLibraryOpen]=useState(false),[infoOpen,setInfoOpen]=useState(false),[projection,setProjection]=useState(false);
+  const sceneApi=useRef<SceneApi|null>(null),detailReturn=useRef<CameraView|null>(null),cameraRev=useRef(1);
   const cameraView=useRef<CameraView|null>(null),frameKey=useRef<string|null>(null),sourceButton=useRef<HTMLButtonElement>(null);
   // The drawer only exists for structures with registry evidence.
   const sourceOpen=panel==='source'&&hasEvidence(state.selected),effectivePanel:PanelId=sourceOpen?'source':'none';
@@ -70,16 +73,26 @@ export default function Explorer(){
   // Preset, side, module or reset reframes the camera: drop the stored free pose.
   useEffect(()=>{if(!urlReady)return;const key=`${state.angle}|${state.biometry.side}|${state.module}|${state.reset}`;if(frameKey.current!==null&&frameKey.current!==key)cameraView.current=null;frameKey.current=key;writeUrl();},[urlReady,state.angle,state.biometry.side,state.module,state.reset,state.selected,lang,effectivePanel,writeUrl]);
   const onCameraChange=useCallback((v:CameraView)=>{cameraView.current=v;if(urlReady)writeUrl();},[urlReady,writeUrl]);
+  // Projection also asks for browser fullscreen; leaving fullscreen (Esc/F11) ends projection.
+  useEffect(()=>{
+    if(!projection)return;
+    const root=document.documentElement;
+    if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{/* fullscreen optional */});
+    const onFs=()=>{if(!document.fullscreenElement)setProjection(false);};
+    document.addEventListener('fullscreenchange',onFs);
+    return()=>{document.removeEventListener('fullscreenchange',onFs);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{/* already left */});};
+  },[projection]);
   const closeSource=useCallback(()=>{setPanel('none');requestAnimationFrame(()=>sourceButton.current?.focus());},[]);
   const update=useCallback((patch:Partial<SceneState>)=>setState(s=>({...s,...patch})),[]);
   const choose=useCallback((id:StructureId)=>setState(s=>({...s,selected:id,opacity:1,isolated:s.isolated?id:null,multiIsolated:s.multiIsolated.length&&!s.multiIsolated.includes(id)?[...s.multiIsolated,id]:s.multiIsolated,context:isOrbital(id)?'orbit':s.context,peel:peeledIds(s.peel).includes(id)?0:s.peel,hidden:s.hidden.filter(x=>x!==id),detail:null,detailSub:null})),[]);
   const openModule=useCallback((id:ModuleId)=>{setState(s=>({...initial,biometry:s.biometry,module:id,selected:id==='anatomy'?'lens':id==='aqueous'?'ciliary':id==='mechanism'?'retina':'lens',drScenario:'normal_barrier',drFocus:[],reset:s.reset+1}));setTour(null);setQuestion(null);setInspectorTab('overview');setMobileLayers(false);},[]);
   const enterDetail=useCallback((view:Exclude<DetailView,null>,sub?:string)=>{
     const meta=detailMeta[view];
+    if(!stateRef.current.detail)detailReturn.current=sceneApi.current?.getPose()??null;
     setState(s=>({...s,detail:view,detailSub:sub??meta.items[0].id,isolated:null,multiIsolated:[],playing:false,selected:meta.parent,opacity:1,accommodation:0}));
     setTour(null);setMobileLayers(false);
   },[]);
-  const exitDetail=useCallback(()=>setState(s=>({...s,detail:null,detailSub:null})),[]);
+  const exitDetail=useCallback(()=>{setState(s=>({...s,detail:null,detailSub:null}));const back=detailReturn.current;detailReturn.current=null;if(back){cameraRev.current+=1;setCameraRequest({view:back,rev:cameraRev.current});}},[]);
   const selectDetailSub=useCallback((sub:string)=>setState(s=>({...s,detailSub:s.detailSub===sub?null:sub})),[]);
   const selected=structures.find(x=>x.id===state.selected)!;
   const module=modules.find(x=>x.id===state.module)!;
@@ -112,7 +125,7 @@ export default function Explorer(){
     if(state.module==='aqueous'){const id=setInterval(()=>setState(s=>{const n=(s.step+1)%5;return {...s,step:n,selected:flowSteps[n].structure};}),5200/state.speed);return()=>clearInterval(id);}
     if(state.module==='cataract'){const id=setInterval(()=>setState(s=>({...s,severity:Math.min(100,s.severity+1),playing:s.severity<99})),100/state.speed);return()=>clearInterval(id);}
   },[state.playing,state.module,state.speed]);
-  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){setFocus(false);setMobileLayers(false);}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[]);
+  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){setFocus(false);setMobileLayers(false);setProjection(false);}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[]);
   useEffect(()=>{
     type Context={registerTool:(tool:{name:string;description:string;inputSchema:object;annotations:object;execute:(i:unknown)=>unknown},options:{signal:AbortSignal})=>void|Promise<void>};
     const context=(document as Document&{modelContext?:Context}).modelContext;if(!context?.registerTool)return;const controller=new AbortController();
@@ -126,7 +139,8 @@ export default function Explorer(){
   const isolation=isolationIds(state);
   const quiz=state.module==='aqueous'?{prompt:'Aqueous dari bilik posterior masuk ke bilik anterior melalui…',answers:['Pupil','Kanal Schlemm','Rongga vitreus'],correct:0,why:'Pupil menghubungkan kedua bilik. Kanal Schlemm berada pada lintasan keluar setelah trabecular meshwork.'}:state.module==='cataract'?{prompt:'Tipe katarak mana yang khas dengan opasitas radial dari perifer?',answers:['Nuklear','Kortikal','Subkapsular posterior'],correct:1,why:'Katarak kortikal membentuk opasitas seperti jari-jari pada korteks. Katarak nuklear terutama mengenai pusat lensa.'}:{prompt:'Di mana letak bilik posterior?',answers:['Di belakang lensa sampai retina','Di antara kornea dan iris','Di belakang iris, di depan lensa dan zonula'],correct:2,why:'Bilik posterior adalah ruang sempit di belakang iris. Rongga besar di belakang lensa adalah rongga vitreus.'};
 
-  return <div className={`atlas-app ${focus?'focus-mode':''}`}>
+  const inspectorShown=infoOpen||sourceOpen;
+  return <div className={`atlas-app stage-layout ${focus?'focus-mode':''} ${libraryOpen?'library-open':''} ${inspectorShown?'info-open':''} ${projection?'projection-mode':''}`}>
     <a className="skip-link" href="#explorer">Langsung ke explorer</a>
     <header className="app-header">
       <a href="#explorer" className="brand" aria-label="Ocula atlas mata"><span className="brand-symbol"><Eye size={26} strokeWidth={1.35}/></span><span>ocula<span className="brand-period">.</span></span><span className="brand-divider"/><span className="brand-caption">OPHTHALMOLOGY ATLAS</span></a>
@@ -143,9 +157,10 @@ export default function Explorer(){
         <div className="sidebar-footer"><GraduationCap size={18}/><div><strong>Belajar dalam dimensi baru</strong><span>32 struktur · 3 modul interaktif</span></div></div>
       </aside>
       <main id="explorer" className="explorer-main">
-        <div className="viewer-bar"><div className="breadcrumb"><button className="mobile-menu" onClick={()=>setMobileLayers(true)} aria-label="Buka daftar struktur"><PanelLeft size={18}/></button><span>Atlas</span><ChevronRight size={13}/><span>Mata</span><ChevronRight size={13}/><strong>{module.title}</strong></div><div className="viewer-bar-end"><span className="live-3d">3D INTERAKTIF</span><IconButton label={focus?'Keluar mode fokus':'Mode fokus'} active={focus} onClick={()=>setFocus(!focus)}>{focus?<Minimize2/>:<Maximize2/>}</IconButton></div></div>
+        <div className="viewer-bar"><div className="breadcrumb"><button className="mobile-menu" onClick={()=>setMobileLayers(true)} aria-label="Buka daftar struktur"><PanelLeft size={18}/></button><span>Atlas</span><ChevronRight size={13}/><span>Mata</span><ChevronRight size={13}/><strong>{module.title}</strong></div><div className="viewer-bar-end"><span className="live-3d">3D INTERAKTIF</span><button type="button" className={`chrome-toggle ${libraryOpen?'active':''}`} aria-pressed={libraryOpen} onClick={()=>{const v=!libraryOpen;setLibraryOpen(v);setMobileLayers(v);}} title="Topik dan daftar struktur"><PanelLeft size={15}/>Topik</button>{state.module==='anatomy'&&!state.detail&&<button type="button" className="chrome-toggle" onClick={startTour} title="Eksplorasi terpandu 14 struktur"><GraduationCap size={15}/>Tur</button>}<button type="button" className={`chrome-toggle ${inspectorShown?'active':''}`} aria-pressed={inspectorShown} onClick={()=>{if(inspectorShown){setInfoOpen(false);setPanel('none');}else setInfoOpen(true);}} title="Penjelasan struktur terpilih"><Info size={15}/>Info<span className="chrome-sub">{state.module==='anatomy'&&!state.detail?selected.name:module.title}</span></button><IconButton label="Mode proyeksi: sembunyikan semua panel dan label (Esc untuk kembali)" active={projection} onClick={()=>setProjection(true)}><Maximize2/></IconButton></div></div>
         <section className="viewport" aria-label="Area model mata 3D">
-          <EyeScene state={state} cameraRequest={cameraRequest} onCameraChange={onCameraChange} onSelect={choose} onDetailSelect={selectDetailSub} flow={{production:flowInput.production,facility:flowInput.facility,uveoscleral:flowInput.uveoscleral}}/>
+          {projection&&<button type="button" className="projection-exit" onClick={()=>setProjection(false)}><Minimize2 size={15}/>Keluar proyeksi <kbd>Esc</kbd></button>}
+          <EyeScene state={state} apiRef={sceneApi} cameraRequest={cameraRequest} onCameraChange={onCameraChange} onSelect={choose} onDetailSelect={selectDetailSub} flow={{production:flowInput.production,facility:flowInput.facility,uveoscleral:flowInput.uveoscleral}}/>
           <div className="scene-heading"><p className="eyebrow">{state.detail?detailEyebrow[state.detail]:state.module==='anatomy'?'ANATOMI REGIONAL':state.module==='aqueous'?'FISIOLOGI DINAMIS':'PATOFISIOLOGI LENSA'} <span> / {module.number}</span></p><h1>{state.detail?detailHeading[state.detail]:module.heading}</h1><p>{state.detail?'Skala skematik diperbesar.':state.module==='anatomy'?'Putar. Pisahkan. Pahami.':state.module==='aqueous'?'Dari prosesus siliaris ke sirkulasi vena.':'Amati lokasi opasitas dan dampak optiknya.'}</p></div>
           {!state.detail&&<div className="view-switch" role="group" aria-label="Mode tampilan">{([{id:'intact',label:'Utuh',icon:Eye},{id:'cutaway',label:'Cutaway',icon:Box},{id:'exploded',label:'Exploded',icon:Layers3}] as const).map(v=><button key={v.id} className={state.view===v.id?'active':''} aria-pressed={state.view===v.id} onClick={()=>update({view:v.id})}><v.icon size={15}/><span>{v.label}</span></button>)}</div>}
           {state.detail&&<div className="isolate-banner"><Focus size={14}/><span>{detailBanner[state.detail]}</span><button onClick={exitDetail} aria-label="Kembali ke seluruh mata"><X size={14}/></button></div>}

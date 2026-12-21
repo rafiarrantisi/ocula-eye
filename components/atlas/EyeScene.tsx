@@ -27,7 +27,8 @@ const detailLists: Record<string,{id:string;name:string;color:string}[]> = {
 };
 
 export interface CameraRequest {view:CameraView;rev:number}
-export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraRequest,onCameraChange}:{state:SceneState;onSelect:(id:StructureId)=>void;onDetailSelect?:(sub:string)=>void;flow?:FlowParams;cameraRequest?:CameraRequest|null;onCameraChange?:(view:CameraView)=>void}){
+export interface SceneApi {getPose:()=>CameraView}
+export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraRequest,onCameraChange,apiRef}:{state:SceneState;onSelect:(id:StructureId)=>void;onDetailSelect?:(sub:string)=>void;flow?:FlowParams;cameraRequest?:CameraRequest|null;onCameraChange?:(view:CameraView)=>void;apiRef?:{current:SceneApi|null}}){
   const host=useRef<HTMLDivElement>(null),labels=useRef<HTMLDivElement>(null),detailLabels=useRef<HTMLDivElement>(null);
   const current=useRef(state),select=useRef(onSelect),detailSelect=useRef(onDetailSelect),flowRef=useRef(flow);
   const [error,setError]=useState('');
@@ -50,6 +51,9 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
     const cameraPose=():CameraView=>({position:camera.position.toArray().map(roundPose) as Vec3,target:controls.target.toArray().map(roundPose) as Vec3});
     const publishCamera=()=>{const pose=cameraPose();el.dataset.camera=formatCameraView(pose);cameraChange.current?.(pose);};
     controls.addEventListener('end',publishCamera);
+    // Drop residual damping so a stored or restored pose stays exactly where it was put.
+    const stopInertia=()=>{const c=controls as unknown as {_sphericalDelta?:THREE.Spherical;_panOffset?:THREE.Vector3;_scale?:number};c._sphericalDelta?.set(0,0,0);c._panOffset?.set(0,0,0);if(typeof c._scale==='number')c._scale=1;};
+    if(apiRef)apiRef.current={getPose:()=>{stopInertia();return cameraPose();}};
     controls.dampingFactor=.075;controls.minDistance=1.15;controls.maxDistance=20;controls.enablePan=true;controls.target.set(-.02,0,0);controls.rotateSpeed=.7;
     const amb=new THREE.AmbientLight('#c0d8e9',1.7);scene.add(amb);
     const key=new THREE.DirectionalLight('#fff0d4',3.1);key.position.set(2,4,5);scene.add(key);
@@ -261,7 +265,9 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
           controls.target.copy(target);
           const dir=presetDir(s.angle);if(s.module==='anatomy'&&s.biometry.side==='left')dir.z*=-1;
           const limiting=Math.atan(Math.tan(THREE.MathUtils.degToRad(17))*Math.min(camera.aspect,1));
-          let d=Math.max(1.4,sphere.radius/Math.sin(limiting)*1.12);
+          // GOAL 02: whole-globe anatomy fills the stage (bounding sphere includes the nerve stub, so it can sit tighter).
+          const fill=s.module==='anatomy'&&!isolated.length&&s.context==='globe'&&s.view!=='exploded'?.74:1.12;
+          let d=Math.max(1.4,sphere.radius/Math.sin(limiting)*fill);
           if(s.module==='aqueous'&&!isolated.length)d=3.5/Math.min(1,camera.aspect/.86);
           camera.position.copy(controls.target).addScaledVector(dir,Math.min(controls.maxDistance,d));controls.update();focusAnim=null;
           }
@@ -300,10 +306,12 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
         tracks.forEach(t=>{t.line.visible=s.pathway==='both'||t.type==='shared'||t.type===s.pathway;});
         if(prev&&s.step!==prev.step&&!s.playing)time=s.step*1.6;
         caps.traverse(o=>{if(o instanceof THREE.Mesh){const m=o.material as THREE.MeshStandardMaterial;m.opacity=o.userData.id===s.selected?s.opacity:1;m.transparent=m.opacity<1;m.depthWrite=m.opacity>.85;}});
+        // Probe for QA: number of meshes currently in the scene graph (duplicates show up here).
+        let meshCount=0;scene.traverse(o=>{if(o instanceof THREE.Mesh)meshCount++;});el.dataset.meshes=String(meshCount);el.dataset.view=s.detail?'detail:'+s.detail:s.view;
         prev=s;
       }
       if(capDue&&now>=capDue){
-        capDue=0;scene.remove(caps);disposeObject(caps);caps=buildSectionCaps(eye.root,clip);scene.add(caps);cappedIds.clear();caps.children.forEach(c=>cappedIds.add(c.userData.id));
+        capDue=0;scene.remove(caps);disposeObject(caps);caps=buildSectionCaps(eye.root,clip);scene.add(caps);cappedIds.clear();caps.children.forEach(c=>cappedIds.add(c.userData.id));el.dataset.caps=String(cappedIds.size);
         caps.traverse(o=>{if(o instanceof THREE.Mesh){const m=o.material as THREE.MeshStandardMaterial;m.opacity=o.userData.id===s.selected?s.opacity:1;m.transparent=m.opacity<1;m.depthWrite=m.opacity>.85;}});
       }
       // Fokus detail setiap frame: opacity + emissive meredup/menyala bertahap
@@ -367,8 +375,9 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
         glare.scale.setScalar(1+.04*Math.sin(pulseT*7));
       }
       if(s.module==='cataract')rayLines.forEach((l,i)=>{(l.material as THREE.LineBasicMaterial).opacity=s.playing?.28+.12*Math.sin(time*2+i):.35;});
-      if(pendingCamera.current){const v=pendingCamera.current;pendingCamera.current=null;focusAnim=null;controls.target.set(...v.target);camera.position.set(...v.position);controls.update();el.dataset.camera=formatCameraView(v);}
+      if(pendingCamera.current){const v=pendingCamera.current;pendingCamera.current=null;focusAnim=null;stopInertia();controls.target.set(...v.target);camera.position.set(...v.position);controls.update();el.dataset.camera=formatCameraView(v);}
       controls.update();
+      {const pose=formatCameraView(cameraPose());if(pose!==el.dataset.camera)el.dataset.camera=pose;}
       const basic:StructureId[]=s.module==='aqueous'?['ciliary','posterior','anterior','trabecular','schlemm']:s.module==='cataract'?['lens','iris','retina']:['sclera','retina','cornea','lens','optic'];
       if(s.context==='orbit')basic.splice(0,basic.length,'rectus-superior','rectus-lateral','lacrimal-gland','nasolacrimal','optic');if(isolationIds(s).length)basic.splice(0,basic.length,...isolationIds(s));if(!basic.includes(s.selected))basic.push(s.selected);
       labels.current?.querySelectorAll<HTMLButtonElement>('[data-structure]').forEach(button=>{

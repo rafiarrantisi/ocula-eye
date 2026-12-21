@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 C:/Users/rafil/Documents/ChatGPT/Kedokteran
+
+ ✓ tests/domain/optics.test.ts (20 tests) 27ms
+ ✓ tests/integration/demo-store.test.ts (5 tests) 166ms
+ ✓ tests/domain/content.test.ts (9 tests) 84ms
+ ✓ tests/domain/drOverlay.test.ts (13 tests) 492ms
+ ✓ tests/pilot/validate.test.ts (3 tests) 738ms
+ ✓ tests/pilot/release-gates.test.ts (8 tests) 62ms
+ ✓ tests/evidence/registry.test.ts (9 tests) 73ms
+ ✓ tests/faculty/csvImport.test.ts (23 tests) 44ms
+ ✓ tests/domain/dr.test.ts (14 tests) 35ms
+ ✓ tests/domain/drpack.test.ts (8 tests) 57ms
+ ✓ tests/integration/demo-faculty.test.ts (2 tests) 147ms
+ ✓ tests/imaging/scoring.test.ts (12 tests) 32ms
+ ✓ tests/integration/faculty.test.ts (23 tests) 141ms
+ ✓ tests/domain/aqueous.test.ts (19 tests) 34ms
+ ✓ tests/imaging/coordinates.test.ts (15 tests) 31ms
+ ✓ tests/imaging/matching.test.ts (14 tests) 31ms
+ ✓ tests/integration/imaging-api.test.ts (9 tests | 1 skipped) 33ms
+ ✓ tests/faculty/reporting.test.ts (12 tests) 22ms
+ ✓ tests/learning/misconceptions.test.ts (13 tests) 20ms
+ ✓ tests/faculty/csvExport.test.ts (16 tests) 25ms
+ ✓ tests/learning/scheduler.test.ts (11 tests) 21ms
+ ✓ tests/learning/bridge.test.ts (9 tests) 19ms
+ ✓ tests/domain/sceneUrl.test.ts (7 tests) 19ms
+ ✓ tests/integration/demo-bridges.test.ts (1 test) 25ms
+ ✓ tests/evidence/anatomy.test.ts (3 tests) 12ms
+ ✓ tests/integration/bridge-api.test.ts (5 tests) 7ms
+
+ Test Files  26 passed (26)
+      Tests  282 passed | 1 skipped (283)
+   Start at  17:37:37
+   Duration  6.75s (transform 2.90s, setup 0ms, collect 10.88s, tests 2.39s, environment 15ms, prepare 11.85s)
+

@@ -2,7 +2,7 @@
 // passed with --fixture <path> --export <name>) and checks that every mapped
 // code/test path exists. With --write, exports BUKTI.csv and BIBLIOGRAFI.md.
 // Exit code 1 on any issue.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { validateRegistry, registryRows, toCsv, bibliographyMarkdown, BUKTI_COLUMNS } from '../../lib/domain/evidence/schema.ts';
@@ -22,7 +22,9 @@ async function loadRegistry() {
 const reg = await loadRegistry();
 const issues = validateRegistry(reg);
 for (const c of reg.claims) for (const p of [...c.code, ...c.test]) {
-  if (!existsSync(p.split('#')[0])) issues.push({ code: 'mapping-path', at: `claim:${c.id}`, detail: `missing file ${p}` });
+  const [file, anchor] = p.split('#');
+  if (!existsSync(file)) { issues.push({ code: 'mapping-path', at: `claim:${c.id}`, detail: `missing file ${p}` }); continue; }
+  if (anchor && !readFileSync(file, 'utf8').includes(anchor)) issues.push({ code: 'mapping-anchor', at: `claim:${c.id}`, detail: `anchor "${anchor}" not found in ${file}` });
 }
 if (issues.length) {
   for (const i of issues) console.error(`${i.code} ${i.at}: ${i.detail}`);

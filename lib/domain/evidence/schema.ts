@@ -72,6 +72,32 @@ export interface EvidenceRegistry {
   structures: StructureEvidence[];
 }
 
+/** One topic file: its own sources, claims and structure/scene links. */
+export interface EvidenceTopic {
+  id: string;
+  sources: EvidenceSource[];
+  claims: EvidenceClaim[];
+  structures: StructureEvidence[];
+}
+
+/** Merge topic files; a source shared by topics must be declared identically. */
+export function composeRegistry(id: string, version: string, topics: EvidenceTopic[]): EvidenceRegistry {
+  const sources = new Map<string, EvidenceSource>();
+  for (const t of topics) for (const s of t.sources) {
+    const prev = sources.get(s.id);
+    if (prev && JSON.stringify(prev) !== JSON.stringify(s)) throw new Error(`source ${s.id} declared differently in topic ${t.id}`);
+    sources.set(s.id, s);
+  }
+  const links = new Map<string, string[]>();
+  for (const t of topics) for (const l of t.structures) links.set(l.structure, [...(links.get(l.structure) ?? []), ...l.claims]);
+  return {
+    schemaVersion: REGISTRY_SCHEMA_VERSION, id, version,
+    sources: [...sources.values()],
+    claims: topics.flatMap(t => t.claims),
+    structures: [...links].map(([structure, claims]) => ({ structure, claims })),
+  };
+}
+
 export interface RegistryIssue { code: string; at: string; detail: string }
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
