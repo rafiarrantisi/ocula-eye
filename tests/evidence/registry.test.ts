@@ -34,7 +34,8 @@ describe('evidence registry', () => {
 
   it('links every cornea claim and keeps each mapped file in the repo', () => {
     const claims = claimsForStructure(evidenceRegistry, 'cornea');
-    expect(claims.length).toBe(7);
+    expect(claims.length).toBeGreaterThanOrEqual(7);
+    for (let i = 1; i <= 7; i++) expect(claims.map(c => c.id)).toContain(`C-CORNEA-00${i}`);
     for (const c of claims) for (const p of [...c.code, ...c.test]) expect(existsSync(p.split('#')[0]), p).toBe(true);
   });
 

@@ -1,0 +1,15 @@
+PASS 04-1 Six-step pupil-block storyboard forward, then back restores each step
+   6 langkah: Orientasi: dari bola mata ke potongan → Jalur aqueous normal → Blok pupil relatif → Banding baseline vs terdampak → Prinsip iridotomi perifer → Kembali ke baseline; mundur ke langkah 1: visual & judul identik tiap langkah; 3 langkah meminta prediksi sebelum reveal
+PASS 04-2 Normal vs pathological: same side, scale and plane; differences not hidden
+   blok pupil: baseline & terdampak skala 0.96 identik; 7 kondisi patologi berpanel ganda berlabel sintetis: Glaukoma sudut terbuka, Glaukoma sudut tertutup (blok pupil), Katarak, Retinopati diabetik, Degenerasi makula terkait usia, Ablasio retina, Penyakit kornea representatif
+PASS 04-3 Fundus to linked section: location matches and representation type stays readable
+   label tetap "POTONGAN GEOMETRIS — BUKAN OCT HASIL AKUISISI"; garis pindai di tengah melewati fovea & diskus, digeser ke 0,6 → potongan memberi tanda di luar pita model; lapang pandang OD: bintik buta temporal
+PASS 04-4 Intervention principles show references and do not promise outcomes
+   1: C-DRUG-001+C-AQ-003; 2: C-PACG-003+C-PACG-002; 3: C-CAT-002; 4: C-FILT-001; isyarat permanen: "Konseptual · tanpa dosis atau langkah operasi · bukan janji hasil"
+PASS 04-5 Step link opened in a clean browser reproduces the same scene
+   URL ?scene=pupil-block&step=4&p.plateau=1&v=1 di profil Chrome baru → langkah "5. Prinsip iridotomi perifer" dan visual identik
+PASS 04-7 Projector-size inspection
+   tanpa overflow horizontal pada 1024×768; lihat screens/04-7-*
+PASS 04-x No uncaught errors
+   konsol bersih
+exit 0

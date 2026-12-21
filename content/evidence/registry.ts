@@ -7,4 +7,4 @@ import { clinicalTopic } from './topics/clinical.ts';
 
 // Single registry composed from topic files. Bump the version whenever a claim
 // is added, removed or reworded; exports in docs/ocula are regenerated from it.
-export const evidenceRegistry = composeRegistry('ocula-evidence', '0.3.0', [corneaTopic, anatomyTopic, opticsTopic, physiologyTopic, clinicalTopic]);
+export const evidenceRegistry = composeRegistry('ocula-evidence', '0.4.0', [corneaTopic, anatomyTopic, opticsTopic, physiologyTopic, clinicalTopic]);

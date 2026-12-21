@@ -1,0 +1,50 @@
+{
+  "base": "http://localhost:5173",
+  "date": "2026-12-21T11:08:41.357Z",
+  "pass": 7,
+  "fail": 0,
+  "results": [
+    {
+      "id": "04-1",
+      "name": "Six-step pupil-block storyboard forward, then back restores each step",
+      "status": "PASS",
+      "evidence": "6 langkah: Orientasi: dari bola mata ke potongan → Jalur aqueous normal → Blok pupil relatif → Banding baseline vs terdampak → Prinsip iridotomi perifer → Kembali ke baseline; mundur ke langkah 1: visual & judul identik tiap langkah; 3 langkah meminta prediksi sebelum reveal"
+    },
+    {
+      "id": "04-2",
+      "name": "Normal vs pathological: same side, scale and plane; differences not hidden",
+      "status": "PASS",
+      "evidence": "blok pupil: baseline & terdampak skala 0.96 identik; 7 kondisi patologi berpanel ganda berlabel sintetis: Glaukoma sudut terbuka, Glaukoma sudut tertutup (blok pupil), Katarak, Retinopati diabetik, Degenerasi makula terkait usia, Ablasio retina, Penyakit kornea representatif"
+    },
+    {
+      "id": "04-3",
+      "name": "Fundus to linked section: location matches and representation type stays readable",
+      "status": "PASS",
+      "evidence": "label tetap \"POTONGAN GEOMETRIS — BUKAN OCT HASIL AKUISISI\"; garis pindai di tengah melewati fovea & diskus, digeser ke 0,6 → potongan memberi tanda di luar pita model; lapang pandang OD: bintik buta temporal"
+    },
+    {
+      "id": "04-4",
+      "name": "Intervention principles show references and do not promise outcomes",
+      "status": "PASS",
+      "evidence": "1: C-DRUG-001+C-AQ-003; 2: C-PACG-003+C-PACG-002; 3: C-CAT-002; 4: C-FILT-001; isyarat permanen: \"Konseptual · tanpa dosis atau langkah operasi · bukan janji hasil\""
+    },
+    {
+      "id": "04-5",
+      "name": "Step link opened in a clean browser reproduces the same scene",
+      "status": "PASS",
+      "evidence": "URL ?scene=pupil-block&step=4&p.plateau=1&v=1 di profil Chrome baru → langkah \"5. Prinsip iridotomi perifer\" dan visual identik"
+    },
+    {
+      "id": "04-7",
+      "name": "Projector-size inspection",
+      "status": "PASS",
+      "evidence": "tanpa overflow horizontal pada 1024×768; lihat screens/04-7-*"
+    },
+    {
+      "id": "04-x",
+      "name": "No uncaught errors",
+      "status": "PASS",
+      "evidence": "konsol bersih"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ export interface Lecture { id: string; title: L10n; items: { scene: string; step
 const all = (scene: string, n: number) => Array.from({ length: n }, (_, step) => ({ scene, step }));
 
 export const lectures: Lecture[] = [
+  { id: 'blok-pupil', title: { id: 'Kuliah: Blok pupil', en: 'Lecture: Pupillary block' }, items: [...all('pupil-block', 6), { scene: 'interventions', step: 1 }, { scene: 'pathology', step: 1 }] },
   { id: 'refraksi', title: { id: 'Kuliah: Refraksi dan akomodasi', en: 'Lecture: Refraction and accommodation' }, items: [...all('optics', 6), { scene: 'pupil-reflex', step: 0 }, { scene: 'pupil-reflex', step: 1 }] },
 ];
 
