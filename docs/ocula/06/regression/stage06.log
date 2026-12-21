@@ -1,0 +1,10 @@
+PASS 06-3a Repeated topic switching (teaching room ×3 rounds, atlas modules ×5) without crash or leak
+   ajar: 12×3 pergantian scene tanpa error, heap JS 3 → 4 MB; atlas: 20 pergantian modul, mesh awal 406, setelah overlay DR dimuat (sekali, lazy) 432, setelah 3 siklus lagi 432 (stabil, tanpa duplikasi)
+PASS 06-3b WebGL disabled: atlas falls back to a labelled diagram; 2D scenes still teach
+   diagram sagital berlabel (13 label), sorotan mengikuti pilihan (Kornea → Lensa, inspektor ikut berganti); pesan alert untuk pembaca layar; scene blok pupil 2D tetap berjalan
+PASS 06-4 Clean build: assets load and direct links open the right scene after refresh
+   / → Lensa kristalin | /?s=cornea&side=left&cam=front&panel=source&v=1 → Kornea | /ajar → optics#0 1. Emetropia | /ajar?scene=pupil-block&step=4&p.plateau=1&v=1 → pupil-block#4 5. Prinsip iridotomi perifer | /ajar?lecture=jalur-visual&pos=5&v=1 → visual-pathway#5 6. Lesi misteri 5 | /ajar?scene=motility&step=3&p.tilt=R&lang=en&v=1 → motility#3 4. Right CN IV palsy
+PASS 06-sizes Responsive inspection at 1920×1080, 1366×768, 1024×768, tablet and phone
+   1920×1080, 1366×768, 1024×768, 768×1024, 375×812: atlas & ruang ajar tanpa overflow horizontal (screens/06-size-*)
+PASS 06-perf Load and frame timing (headless SwiftShader — software GPU, not a classroom laptop)
+   atlas: DCL 694 ms, load 1244 ms, siap ±8278 ms setelah load event, 1602 KB transfer, 1 fps (SwiftShader) | ajar: DCL 1252 ms, load 2489 ms, siap ±1326 ms setelah load event, 798 KB transfer, 58 fps (SwiftShader)

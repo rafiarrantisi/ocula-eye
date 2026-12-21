@@ -85,3 +85,9 @@
 @media(max-width:560px){.teach-top-actions .tbtn:not(.icon):not(.lang){font-size:0;gap:0;width:34px;padding:0;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.teach-app *{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.tbtn.on,.teach-rail button.on{outline:2px solid CanvasText}}
+/* GOAL 06 small screens */
+@media(max-width:900px){.teach-stage{min-height:52vh}.stage-cue{font-size:10px;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:560px){.teach-stage{min-height:46vh}.stage-visual{inset:0 -4px}}
+/* Legible labels over strokes: a thin background-coloured halo (GOAL 06 polish). */
+.stage-visual text{paint-order:stroke;stroke:#0b1117;stroke-width:2.5px;stroke-linejoin:round}
+.stage-visual .sv-title{stroke-width:2px}

@@ -1,0 +1,32 @@
+{
+  "base": "http://localhost:4173",
+  "date": "2026-12-21T16:31:47.431Z",
+  "pass": 4,
+  "fail": 0,
+  "results": [
+    {
+      "id": "01-1",
+      "name": "Main route renders the interactive viewer without fatal errors",
+      "status": "PASS",
+      "evidence": "kanvas WebGL aktif, 406 mesh"
+    },
+    {
+      "id": "01-2",
+      "name": "Cornea → Sumber → close returns to the same camera pose",
+      "status": "PASS",
+      "evidence": "9 klaim, \"Lokasi: Introduction, paragraph 1\"; Escape menutup, fokus kembali ke \"Sumber\", kamera 1.8,0.9,4.1,-0.217,0,0 identik (membuka Info/Sumber tidak menggeser kamera)"
+    },
+    {
+      "id": "01-3",
+      "name": "Validator rejects a broken claim fixture and accepts the real registry",
+      "status": "PASS",
+      "evidence": "fixture ditolak (exit 1); evidence:validate passed (ocula-evidence v0.5.0: 35 sources, 60 claims, 37 structure links)."
+    },
+    {
+      "id": "01-4",
+      "name": "Reload restores state, reset returns to defaults",
+      "status": "PASS",
+      "evidence": "pulih: Kornea, MATA KIRI GLOBE 360°; reset: Lensa kristalin, MATA KANAN GLOBE 360°, Oblik, URL ?lang=en&v=1 (bahasa dipertahankan)"
+    }
+  ]
+}

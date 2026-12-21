@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, recorder, assert } from './cdp.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:5173';
-const OUT = 'docs/ocula/02';
+const OUT = process.env.QA_OUT ?? 'docs/ocula/02';
 mkdirSync(`${OUT}/screens`, { recursive: true }); mkdirSync(`${OUT}/logs`, { recursive: true });
 const page = await launch({ width: 1366, height: 768 });
 const rec = recorder();

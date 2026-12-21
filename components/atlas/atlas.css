@@ -351,3 +351,30 @@ html.ocula-light .chrome-toggle{color:#36505b}html.ocula-light .chrome-toggle:ho
 @media(max-width:720px){.chrome-toggle{padding:0 8px;font-size:12px}.live-3d{display:none}}
 html.ocula-light .view-switch{background:#f4f7f8;border-color:#cfdadf;box-shadow:none}
 .legacy-links{font-size:10px;color:#7f93a1}.legacy-links a{color:inherit;text-decoration:underline}
+/* GOAL 06: WebGL fallback keeps teaching possible without a GPU. */
+.webgl-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:96px 24px 72px;z-index:2}
+.webgl-fallback-note{font-size:13px;line-height:1.5;color:#a9bbc6;text-align:center;padding:6px 14px;border:1px solid #2b3c48;border-radius:999px;background:#111a22cc}
+.webgl-fallback-note strong{color:#e3ebef;font-weight:600}
+.webgl-fallback-svg{width:min(100%,760px);height:auto;max-height:62vh}
+.fallback-label{cursor:pointer;outline:none}
+.fallback-label text{font:13px system-ui,sans-serif;fill:#c3d1d9;transition:fill .15s}
+.fallback-label polyline{stroke:#56707f;stroke-width:1}
+.fallback-label circle{fill:#9fb2be}
+.fallback-label:hover text,.fallback-label:focus-visible text{fill:#ffffff}
+.fallback-label.on text{fill:#ffd166;font-weight:650}.fallback-label.on polyline{stroke:#ffd166}.fallback-label.on circle{fill:#ffd166}
+.webgl-fallback-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;color:#8ea2ae}
+.webgl-fallback-links a{font-size:13px;padding:6px 12px;border:1px solid #3f6352;border-radius:999px;color:#d8efe3;text-decoration:none;background:#16231d}
+.webgl-fallback-links a:hover{background:#20332c}
+html.ocula-light .fallback-label text{fill:#2a3e48}html.ocula-light .webgl-fallback-note{background:#ffffffd9;color:#3c5260;border-color:#d5e0e5}html.ocula-light .webgl-fallback-note strong{color:#132a33}
+html.ocula-light .webgl-fallback-links a{background:#eaf4ee;color:#163626}
+.viewport:has(.webgl-fallback) :is(.view-switch,.camera-tools,.camera-preset,.flow-legend,.explore-hint,.model-labels){display:none!important}
+/* GOAL 06 small screens: nothing clipped, icons instead of long labels. */
+@media(max-width:720px){
+  .top-nav{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;max-width:calc(100vw - 150px)}.top-nav::-webkit-scrollbar{display:none}
+  .top-nav button,.top-nav a{white-space:nowrap}
+  .breadcrumb>span,.breadcrumb>svg{display:none}.breadcrumb strong{font-size:13px}
+  .viewer-bar-end{gap:6px}.viewer-bar-end .chrome-toggle{font-size:0;gap:0;width:34px;padding:0;justify-content:center}.viewer-bar-end .chrome-toggle svg{width:16px;height:16px}
+  .camera-tools{transform:scale(.88);transform-origin:right center}
+  .app-footer .legacy-links{display:none}
+}
+.audit-note{margin:10px 0 12px;padding:8px 10px;border-left:3px solid #e7c27d;background:#2a271c;color:#e9dcb7;font-size:12px;line-height:1.5;border-radius:4px}html.ocula-light .audit-note{background:#fbf4e1;color:#5a4614}

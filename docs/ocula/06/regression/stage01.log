@@ -1,0 +1,8 @@
+PASS 01-1 Main route renders the interactive viewer without fatal errors
+   kanvas WebGL aktif, 406 mesh
+PASS 01-2 Cornea → Sumber → close returns to the same camera pose
+   9 klaim, "Lokasi: Introduction, paragraph 1"; Escape menutup, fokus kembali ke "Sumber", kamera 1.8,0.9,4.1,-0.217,0,0 identik (membuka Info/Sumber tidak menggeser kamera)
+PASS 01-3 Validator rejects a broken claim fixture and accepts the real registry
+   fixture ditolak (exit 1); evidence:validate passed (ocula-evidence v0.5.0: 35 sources, 60 claims, 37 structure links).
+PASS 01-4 Reload restores state, reset returns to defaults
+   pulih: Kornea, MATA KIRI GLOBE 360°; reset: Lensa kristalin, MATA KANAN GLOBE 360°, Oblik, URL ?lang=en&v=1 (bahasa dipertahankan)

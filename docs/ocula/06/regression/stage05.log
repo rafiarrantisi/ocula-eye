@@ -1,0 +1,14 @@
+PASS 05-1 Lesion fixtures on both sides: every panel matches the independent reference
+   11 lesi (kanan & kiri) cocok dengan tabel acuan independen untuk 8 kuadran OS/OD
+PASS 05-2 Change gaze and reset: both eyes and diagram stay in sync
+   CN VI kanan, sorot pandang kanan → 1 sel tersorot, URL ?scene=motility&step=1&p.gaze=1%2C0&v=1; R → identik dengan baseline (kedua mata, komposit 9 arah)
+PASS 05-3 Hidden labels quiz: captions do not leak the answer until reveal
+   sebelum reveal: tidak ada "bitemporal" di panggung/caption (judul netral "Lesi misteri 2"); setelah reveal + label: nama lesi & defek tampil
+PASS 05-4 Three lectures keyboard-only; annotation and fullscreen exit are recoverable
+   refraksi 8 langkah, blok-pupil 8 langkah, jalur-visual 14 langkah ditelusuri hanya dengan →; P masuk proyektor, Esc pulih; anotasi 2 coretan → Ctrl+Z 1 → C 0
+PASS 05-5 Language switch keeps camera/step; text not clipped
+   ajar: langkah 4 tetap, judul "4. Axial hyperopia", 0 elemen terpotong; atlas: kamera -0.9,0.4,4.6,-0.217,0,0 tetap, drawer "Sources · Cornea"
+PASS 05-7 Visual inspection frames at 1366 and 1024
+   1024×768 tanpa overflow horizontal
+PASS 05-x No uncaught errors
+   konsol bersih (permintaan fullscreen di headless boleh ditolak)

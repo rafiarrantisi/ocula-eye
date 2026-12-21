@@ -43,9 +43,16 @@ export default function TeachApp({ scenes }: { scenes: SceneDef[] }) {
     const q = new URLSearchParams(window.location.search);
     const lec = lectures.find(l => l.id === q.get('lecture'));
     const { state: s } = parseTeachUrl(window.location.search, shapes);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(s);
-    if (lec) { const pos = Math.max(0, Math.min(lec.items.length - 1, Number(q.get('pos') ?? 0) || 0)); setLecture({ id: lec.id, pos }); }
+    if (lec) {
+      // A lecture link opens its item; explicit scene/step in the URL win only if they match that item.
+      const pos = Math.max(0, Math.min(lec.items.length - 1, Number(q.get('pos') ?? 0) || 0));
+      const item = lectureItem(lec, pos);
+      const shape = shapes.find(x => x.id === item.scene)!;
+      const matches = s.scene === item.scene && s.step === item.step;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setState(matches ? s : { ...defaultState(shape, item.step), lang: s.lang, labels: s.labels });
+      setLecture({ id: lec.id, pos });
+    } else setState(s);
     try { setBookmarks(JSON.parse(localStorage.getItem(BOOKMARK_KEY) ?? '[]')); } catch { /* empty list */ }
     setReady(true);
   }, [shapes]);
@@ -164,6 +171,8 @@ export default function TeachApp({ scenes }: { scenes: SceneDef[] }) {
     <div className={`teach-app ${projector ? 'is-projector' : ''}`} data-scene={scene.id} data-step={state.step} data-lang={lang}>
       <a className="skip-link" href="#teach-stage">{t.skip}</a>
       <header className="teach-top">
+        {/* Plain <a>: next/link prefetch breaks on the static export (vinext RSC prefetch error); a full load between atlas and teaching room is intended. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className="teach-brand" href="/" title={t.atlas}><Box size={18} />ocula<span>.</span></a>
         <div className="teach-crumb"><span>{activeLecture ? tr(activeLecture.title, lang) : tr(GROUPS[scene.group], lang)}</span><ChevronRight size={13} /><strong>{tr(scene.title, lang)}</strong></div>
         <div className="teach-top-actions">
@@ -196,12 +205,13 @@ export default function TeachApp({ scenes }: { scenes: SceneDef[] }) {
             ))}
           </div>
         ))}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className="rail-atlas" href="/">{t.atlas}</a>
       </nav>
 
       <main id="teach-stage" className="teach-stage" aria-label={tr(scene.title, lang)}>
         <div className="stage-visual"><Visual {...vprops} /></div>
-        <div className="stage-cue" aria-label={t.cueLabel}>{tr(scene.cue, lang)}</div>
+        <div className="stage-cue" aria-label={t.cueLabel} title={tr(scene.cue, lang)}>{tr(scene.cue, lang)}</div>
         <AnnotationLayer active={annotate} strokes={strokes} onChange={setStrokes} />
         {projector && <button type="button" className="projector-exit" onClick={() => setProjector(false)}><Minimize2 size={15} />{t.exitProjector} <kbd>Esc</kbd></button>}
         {toast && <div className="teach-toast" role="status">{toast}</div>}

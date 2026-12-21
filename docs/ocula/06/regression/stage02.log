@@ -1,0 +1,14 @@
+PASS 02-1 Opening at 1366x768: model dominant, no prose or panels
+   viewport 80.8% layar; sidebar/inspector/judul/dialog tersembunyi; paragraf di kanvas: 0
+PASS 02-2 Section plane through three orientations keeps labels/caps/picking in sync
+   Sagital: 10 cap, label sclera/retina/cornea/lens/optic; Koronal: 10 cap, label sclera/retina/optic; Aksial: 3 cap, label . Picking menolak titik di sisi terpotong (EyeScene: clip.distanceToPoint > -1e-5).
+PASS 02-3 Right/left swap mirrors landmarks and orientation labels
+   kanan: "MATA KANAN GLOBE 360°" / "OCULUS DEXTER Model anatomis skematik"; kiri: "MATA KIRI GLOBE 360°" / "OCULUS SINISTER Model anatomis skematik"; anchor cermin diuji di validate-landmarks (#side-mirror, #disc-nasal)
+PASS 02-4 Retina micro view shows scale cue and returns to the previous camera
+   sebelum -0.126,0.076,4.741,-0.217,0,0; detail -0.266,0.082,5.246,-0.364,0,0.081 ("Detail retina · skala skematik"); kembali -0.126,0.076,4.741,-0.217,0,0 (identik)
+PASS 02-5 Isolate, explode, reset restores transforms without duplicates
+   mesh 406 → 407 (isolasi+exploded) → 406 setelah reset; tampilan cutaway; kamera kembali 2.151,1.093,3.962,-0.217,0,0
+PASS 02-7 Three fixed angles on dark and light backgrounds
+   6 frame pembanding: 02-7-dark-oblique, 02-7-dark-front, 02-7-dark-side, 02-7-light-oblique, 02-7-light-front, 02-7-light-side
+PASS 02-x No uncaught errors during the run
+   konsol bersih

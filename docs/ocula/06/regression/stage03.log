@@ -1,0 +1,12 @@
+PASS 03-1 Optics: three conditions match independent calculation in the UI
+   AL 25.2: UI −2.68 D, independen −2.68 D | AL 23.2: UI +2.70 D, independen +2.70 D | AL 24.2: UI −0.01 D, independen −0.01 D · koreksi −2,75 D: "Bayangan di retina (sisa 0.03 mm, ≤0,125 D)" (toleransi 0,01 D ditetapkan sebelum tes)
+PASS 03-2 Aqueous: one control changes output; out-of-domain URL input yields no spurious number
+   default "15.7 mmHg" → C 0,15: "22.3 mmHg"; URL p.C=5&p.F=-1 ditolak → kembali default (15.7 mmHg), URL dibersihkan
+PASS 03-3 Animation: pause, then step forward/back one is deterministic and labelled illustrative
+   langkah 2→3→2; SVG setelah mundur identik dengan muat segar langkah 2; isyarat: "Skematik kualitatif sel batang · tidak berskala · waktu ilustratif"
+PASS 03-4 Reset after changing every parameter reproduces the baseline exactly
+   SVG dan readout identik dengan baseline; URL setelah reset: ?scene=optics&v=1
+PASS 03-6 Desktop 1366 and projector 1024: drawer closes without losing place
+   drawer buka/tutup, tetap di langkah 4; 1024×768 panggung 920×455 tanpa overflow horizontal
+PASS 03-x No uncaught errors
+   konsol bersih

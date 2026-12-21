@@ -33,7 +33,7 @@ export async function launch({ width = 1366, height = 768, extraArgs = [] } = {}
   let id = 0; const pending = new Map(); const listeners = [];
   ws.onmessage = ev => {
     const msg = JSON.parse(ev.data);
-    if (msg.id && pending.has(msg.id)) { const { resolve, reject } = pending.get(msg.id); pending.delete(msg.id); msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result); }
+    if (msg.id && pending.has(msg.id)) { const { resolve, reject } = pending.get(msg.id); pending.delete(msg.id); if (msg.error) reject(new Error(msg.error.message)); else resolve(msg.result); }
     else if (msg.method) listeners.forEach(l => l(msg));
   };
   const send = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });

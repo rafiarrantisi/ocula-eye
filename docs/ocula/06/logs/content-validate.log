@@ -1,0 +1,13 @@
+sources: ok (b73eacf15a8b…)
+claims: ok (8f990d293294…)
+models: ok (d7329b25ae6d…)
+examples: ok (164f3a966728…)
+manifest: ok (89a7128ac074…)
+content:validate passed (aqueous-0.1.0, all draft).
+dr/sources: ok (35b90ae69baf…)
+dr/claims: ok (a662d3da0339…)
+dr/mechanisms: ok (716b220af6f0…)
+dr/bindings: ok (39f9663a78c8…)
+dr/questions: ok (2add9dbdfd3a…)
+dr/manifest: ok (2f0a11dd2d5a…)
+content:validate passed (dr-mechanism-0.1.0, all draft).

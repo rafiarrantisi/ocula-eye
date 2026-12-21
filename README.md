@@ -22,6 +22,15 @@ The portable preview starts at http://localhost:5173. Build with `npm run build`
 - Nuclear, cortical, and posterior subcapsular cataract patterns with animated opacity and qualitative optical scattering.
 - Responsive work surface; no external model or texture downloads, no external AI calls, no account or storage requirements in the app. Sites may enforce private access at the hosting layer.
 
+
+## Ocula 01–06 (Desember 2026)
+
+- **Ruang ajar** `/ajar`: 12 scene (optik, fisiologi, klinis, neuro) dengan langkah, prediksi→reveal, Sumber, catatan dosen, anotasi, bookmark, proyektor, tautan scene; tiga kuliah siap buka. Panduan: [`docs/ocula/06/PANDUAN.md`](docs/ocula/06/PANDUAN.md).
+- **Registry bukti** `content/evidence/` (60 klaim, 35 sumber) — `npm run evidence:validate`.
+- **Model murni** `lib/domain/{optics,neuro,clinical,teach}` dengan tes independen.
+- **QA**: `npm run build:static && npm run serve:static`, lalu `npm run qa:release` (Chrome headless). Bukti per tahap di `docs/ocula/01`–`06`.
+- **Deploy**: [`docs/ocula/06/VERCEL.md`](docs/ocula/06/VERCEL.md). Review dokter: [`docs/ocula/06/REVIEW_SpM.md`](docs/ocula/06/REVIEW_SpM.md).
+
 ## Architecture
 
 - `components/atlas/types.ts`: typed module, structure and scene contracts.

@@ -1,0 +1,117 @@
+
+> site-creator-vinext-starter@0.1.0 build:static
+> node scripts/run-framework.mjs build --prerender-all && node scripts/collect-static.mjs
+
+
+  vinext build  (Vite 8.0.13)
+
+[1/5] analyze client references...
+[2Ktransforming...✓ 422 modules transformed.
+rendering chunks...
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - rsc:virtual-client-package (18%)
+  - vinext:og-inline-fetch-assets (16%)
+  - vinext:css-data-url (15%)
+  - vinext:middleware-server-only (12%)
+  - alias (10%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 5.21s
+[2/5] analyze server references...
+[2Ktransforming...✓ 327 modules transformed.
+rendering chunks...
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vinext:og-inline-fetch-assets (25%)
+  - vinext:css-data-url (13%)
+  - vinext:middleware-server-only (12%)
+  - vinext:validate-middleware-exports (9%)
+  - rsc:virtual-client-package (7%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 9.44s
+[3/5] build rsc environment...
+[2Ktransforming...✓ 419 modules transformed.
+rendering chunks...
+computing gzip size...
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - rsc:virtual-client-package (22%)
+  - vinext:og-inline-fetch-assets (18%)
+  - vinext:css-data-url (10%)
+  - vinext:middleware-server-only (8%)
+  - alias (8%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 3.60s
+[4/5] build client environment...
+[2Ktransforming...✓ 2131 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vinext:middleware-server-only (27%)
+  - vinext:css-data-url (17%)
+  - vinext:og-inline-fetch-assets (11%)
+  - alias (8%)
+  - rsc:scan-strip (6%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 12.98s
+[5/5] build ssr environment...
+[2Ktransforming...✓ 332 modules transformed.
+rendering chunks...
+computing gzip size...
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vinext:og-inline-fetch-assets (25%)
+  - vinext:css-data-url (12%)
+  - alias (6%)
+  - rsc:virtual-client-package (5%)
+  - rsc:rsc-css-export-transform (5%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 5.18s
+  Pre-rendering all routes...
+[vinext] Production server for prerendering running at http://127.0.0.1:60977
+  Prerendered 19 routes (17 skipped).
+[vinext] Seeded 19 pre-rendered routes into memory cache
+[vinext] Production server for prerendering running at http://127.0.0.1:60991
+  Discovered 18 CDN warmup path(s).
+
+  Route (app)
+  ┌ ○ /                                      
+  ├ ○ /ajar                                  
+  ├ λ /api/attempts                          
+  ├ λ /api/attempts/:id/bridge               
+  ├ λ /api/attempts/:id/draft                
+  ├ λ /api/attempts/:id/feedback             
+  ├ λ /api/attempts/:id/submit               
+  ├ λ /api/faculty/assignments               
+  ├ λ /api/faculty/assignments/:id/export    
+  ├ λ /api/faculty/assignments/:id/report    
+  ├ λ /api/faculty/assignments/:id/reveal    
+  ├ λ /api/faculty/cohorts                   
+  ├ λ /api/faculty/cohorts/:id/import        
+  ├ λ /api/faculty/cohorts/:id/import-confirm
+  ├ λ /api/faculty/overview                  
+  ├ λ /api/learner/assignments               
+  ├ λ /api/packs/:releaseId                  
+  ├ λ /api/preview-session                   
+  ├ ○ /faculty                               
+  ├ ƒ /faculty/cohorts/:id                   
+  ├ ○ /lab                                   
+  ├ ƒ /lab/:caseId                           
+  ├ ○ /learner                               
+  └ ○ /learner/sign-in                       
+
+  λ API  ƒ Dynamic  ○ Static
+
+  ○ Routes marked static were confirmed by speculative prerender (attempted render
+    succeeded without dynamic API usage).
+
+  Build complete. Run `vinext start` to start the production server.
+
+Static site collected in C:\Users\rafil\Documents\ChatGPT\Kedokteran\dist\static
+exit 0

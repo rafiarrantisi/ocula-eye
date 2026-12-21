@@ -19,7 +19,11 @@
     "db:migrate": "node scripts/db/migrate.mjs",
     "pilot:validate": "node scripts/pilot/validate.mjs",
     "evidence:validate": "node scripts/evidence/validate.mjs",
-    "evidence:export": "node scripts/evidence/validate.mjs --write docs/ocula/01"
+    "evidence:export": "node scripts/evidence/validate.mjs --write docs/ocula/06",
+    "validate:landmarks": "node scripts/validate-landmarks.mjs",
+    "serve:static": "node scripts/qa/static-server.mjs 4173",
+    "qa:review-sheet": "vite-node --config vitest.config.ts scripts/qa/review-sheet.ts",
+    "qa:release": "node scripts/qa/stage01.mjs && node scripts/qa/stage02.mjs http://localhost:4173 && node scripts/qa/stage03.mjs http://localhost:4173 && node scripts/qa/stage04.mjs http://localhost:4173 && node scripts/qa/stage05.mjs http://localhost:4173 && node scripts/qa/stage06.mjs http://localhost:4173"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

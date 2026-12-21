@@ -42,7 +42,9 @@ export function AnteriorSection({ state, lang, labels, quiz, revealed, phase, ti
   const showName = labels && (!quiz || revealed);
   return (
     <g transform={`translate(${x} 0) scale(${scale})`}>
+      <defs><clipPath id={`as-clip-${x}`}><rect x={0} y={0} width={530} height={460} rx={14} /></clipPath></defs>
       {title && <text x={270} y={28} textAnchor="middle" className="sv-title">{title}</text>}
+      <g clipPath={`url(#as-clip-${x})`}>
       <path d="M40,232 L22,330 L22,430" fill="none" stroke="#d9d8cd" strokeWidth={10} />
       <path d="M40,232 C110,70 380,42 520,48" fill="none" stroke="#9fd8df" strokeWidth={9} />
       <ellipse cx={485} cy={362} rx={185} ry={96} fill="#e9dcb5" opacity={0.6} stroke="#d9c98f" />
@@ -60,6 +62,7 @@ export function AnteriorSection({ state, lang, labels, quiz, revealed, phase, ti
         {showName && <text x={mx + 16} y={my + 4} className="sv-small">{NAMES[k][lang]}</text>}</g>)}
       {showName && <><text x={300} y={80} className="sv-small">{NAMES.cornea[lang]}</text><text x={470} y={380} className="sv-small">{NAMES.lens[lang]}</text><text x={150} y={(rootY + 2 * ctrlY + tipY) / 4 - 12} className="sv-small" fill="#cfe6c7">{NAMES.iris[lang]}</text></>}
       {state.pressureDifference === 'posterior>anterior' && showName && <text x={200} y={ctrlY + 84} textAnchor="middle" className="sv-small sv-warn">{lang === 'id' ? 'P posterior > P anterior (arah saja)' : 'P posterior > P anterior (direction only)'}</text>}
+      </g>
     </g>
   );
 }

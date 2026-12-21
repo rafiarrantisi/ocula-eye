@@ -10,6 +10,7 @@ import {sceneFlowSpeeds} from './simulationAdapter';
 import type {SceneState,StructureId} from './types';
 import {buildMacro,positionParts,worldAnchor,buildConnectors} from './macroModel';
 import {sectionPlane,isolationIds} from './exploration';
+import WebGLFallback from './WebGLFallback';
 import {buildSectionCaps} from './sectionGeometry';
 import {applyDrOverlay,advanceOverlay} from './retinaMechanismAdapter.ts';
 import {selectScenario} from '../../lib/domain/simulation/dr.ts';
@@ -42,7 +43,11 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
     if(!host.current)return;const el=host.current;
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{setError('Tampilan 3D memerlukan WebGL. Aktifkan akselerasi grafis browser atau gunakan browser yang mendukung WebGL. Penjelasan dan kontrol materi tetap tersedia.');return;}
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor(0x0b1016,0);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    // Adaptive quality (GOAL 06): if the last 90 visible frames average >28 ms,
+    // step the pixel ratio down (2 → 1.5 → 1) so ordinary laptops stay smooth.
+    let frameSum=0,frameCount=0;
+    const adaptQuality=(rawDt:number)=>{if(document.hidden||rawDt<=0||rawDt>.5)return;frameSum+=rawDt;frameCount++;if(frameCount<90)return;const avg=frameSum/frameCount;frameSum=0;frameCount=0;const pr=renderer.getPixelRatio();if(avg>.028&&pr>1){renderer.setPixelRatio(Math.max(1,pr-.5));renderer.setSize(el.clientWidth,el.clientHeight);el.dataset.pixelRatio=String(renderer.getPixelRatio());}};renderer.setClearColor(0x0b1016,0);
     renderer.localClippingEnabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.30;
     el.insertBefore(renderer.domElement,el.firstChild);renderer.domElement.setAttribute('aria-label','Model 3D mata. Seret untuk memutar, gulir untuk zoom, klik struktur untuk memilih. Gunakan tombol arah saat model difokuskan untuk memutar.');renderer.domElement.tabIndex=0;
     const scene=new THREE.Scene();
@@ -200,7 +205,7 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
     }
     renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('pointercancel',pointerCancel);renderer.domElement.addEventListener('keydown',keydown);renderer.domElement.addEventListener('webglcontextlost',contextLost);
     function frame(now:number){
-      if(disposed)return;const s=current.current;const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;if(s.playing&&!document.hidden)time+=dt*s.speed;
+      if(disposed)return;const s=current.current;const rawDt=(now-last)/1000;const dt=Math.max(0,Math.min(rawDt,.05));last=now;adaptQuality(rawDt);if(s.playing&&!document.hidden)time+=dt*s.speed;
       if(!prev||s!==prev){
         const detailChanged=!prev||prev.detail!==s.detail;
         if(detailChanged){
@@ -269,7 +274,7 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
           const dir=presetDir(s.angle);if(s.module==='anatomy'&&s.biometry.side==='left')dir.z*=-1;
           const limiting=Math.atan(Math.tan(THREE.MathUtils.degToRad(17))*Math.min(camera.aspect,1));
           // GOAL 02: whole-globe anatomy fills the stage (bounding sphere includes the nerve stub, so it can sit tighter).
-          const fill=s.module==='anatomy'&&!isolated.length&&s.context==='globe'&&s.view!=='exploded'?.74:1.12;
+          const fill=s.module==='anatomy'&&!isolated.length&&s.context==='globe'&&s.view!=='exploded'?(camera.aspect<1?1.02:.74):1.12;
           let d=Math.max(1.4,sphere.radius/Math.sin(limiting)*fill);
           if(s.module==='aqueous'&&!isolated.length)d=3.5/Math.min(1,camera.aspect/.86);
           camera.position.copy(controls.target).addScaledVector(dir,Math.min(controls.maxDistance,d));controls.update();focusAnim=null;
@@ -409,7 +414,7 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraReque
   },[]);
   return <div className="eye-scene" ref={host}>
     {!ready&&!error&&<div className="scene-loading"><span className="loader"/>Menyiapkan model 3D…</div>}
-    {error&&<div className="scene-error" role="alert">{error}</div>}
+    {error&&<><div role="alert" style={{position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)',whiteSpace:'nowrap'}}>{error}</div><WebGLFallback selected={state.selected} onSelect={onSelect}/></>}
     <div className="model-labels" ref={labels}>{structures.map(item=><button key={item.id} data-structure={item.id} className={`model-label ${state.selected===item.id?'selected':''}`} onClick={()=>onSelect(item.id)} style={{display:'none'}}><span style={{background:item.color}}/>{item.name}</button>)}</div>
     <div className="model-labels" ref={detailLabels}>{state.detail&&detailLists[state.detail]?.map(item=><button key={item.id} data-detail-sub={item.id} className={`model-label ${state.detailSub===item.id?'selected':''}`} onClick={()=>onDetailSelect?.(item.id)} style={{display:'none'}}><span style={{background:item.color}}/>{item.name}</button>)}</div>
   </div>;

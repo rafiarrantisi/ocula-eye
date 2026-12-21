@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, recorder, assert } from './cdp.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:5173';
-const OUT = 'docs/ocula/05';
+const OUT = process.env.QA_OUT ?? 'docs/ocula/05';
 mkdirSync(`${OUT}/screens`, { recursive: true }); mkdirSync(`${OUT}/logs`, { recursive: true });
 const page = await launch({ width: 1366, height: 768 });
 const rec = recorder();
@@ -75,8 +75,8 @@ await rec.check('05-4', 'Three lectures keyboard-only; annotation and fullscreen
   const out = [];
   for (const lec of ['refraksi', 'blok-pupil', 'jalur-visual']) {
     await open(`?lecture=${lec}&pos=0&v=1`);
-    let n = 0, guard = 0, last = '';
-    while (guard++ < 40) { const c = await page.eval(`return document.querySelector('.step-count').innerText;`); if (c === last) break; last = c; n++; await key('ArrowRight', 'ArrowRight', 39); }
+    let guard = 0, last = '';
+    while (guard++ < 40) { const c = await page.eval(`return document.querySelector('.step-count').innerText;`); if (c === last) break; last = c; await key('ArrowRight', 'ArrowRight', 39); }
     const [pos, total] = last.split('/').map(Number);
     assert(pos === total, `${lec} stopped at ${last}`);
     out.push(`${lec} ${total} langkah`);
