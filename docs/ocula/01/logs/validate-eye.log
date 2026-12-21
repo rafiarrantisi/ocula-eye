@@ -1,0 +1,10 @@
+Intact: 54 meshes, 440.156 triangles; buffers and bounds valid.
+Cutaway: 57 meshes, 457.760 triangles; buffers and bounds valid.
+Aqueous routes: do not cross lens; pass through pupil; remain within cornea.
+Cornea: CCT 0.535 mm on axis (evidence 0.473-0.597 mm); anterior to chamber and iris.
+Detail views: cornea 25 meshes ordered anterior→posterior; angle 15 meshes apex→base.
+Detail views: lens 36 meshes nested capsule→cortex→nucleus with working accommodation morph; iris-ciliary 23 meshes ordered.
+Detail views: retina 48 meshes ordered vitreal→scleral with fovea + ora; onh 44 meshes with posterior lamina; ciliary muscle animates anterior-centripetal (23 meshes).
+Physiology: Goldmann balance, nocturnal factors, type-wise straylight, convection loops.
+Content links, anatomical ordering and pressure response checks passed.
+exit 0

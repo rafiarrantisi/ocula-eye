@@ -6,6 +6,13 @@ import type { GlobeStructureId as StructureId } from './types';
 // One model unit = approximately 12 mm. Geometry is a teaching schematic,
 // not a segmented patient dataset. Tissue thickness and drainage are enlarged.
 export const EYE = {lensX:.50,lensRadius:.39,lensHalfThickness:.17,irisX:.695,pupilRadius:.15,limbusX:.77,limbusRadius:.529};
+// Evidence C-CORNEA-007 (Doughty & Zaman 2000): normal central corneal thickness
+// ~0.535 mm. The endothelial apex stays at x=1 so internal chamber depth keeps
+// its meaning; the anterior apex moves forward by CCT (12 mm per unit).
+export const UNIT_MM = 12;
+export const CORNEA_CCT_MM = .535;
+export const CORNEA_ENDOTHELIUM_APEX = 1;
+export const CORNEA_ANTERIOR_APEX = CORNEA_ENDOTHELIUM_APEX + CORNEA_CCT_MM / UNIT_MM;
 export const anchors: Record<StructureId,[number,number,number]> = {
   sclera:[-.4,.84,-.28],choroid:[-.7,.60,0],retina:[-.82,.40,.04],cornea:[1.02,.12,.1],
   iris:[.698,.35,.16],lens:[.52,.22,.3],ciliary:[.50,-.54,.08],zonules:[.52,-.41,.09],
@@ -56,8 +63,11 @@ export function buildEye(cut:boolean){
   }}
   const cp:[number,number][]=[];
   const theta=Math.acos((.77-.35)/.675);
-  for(let i=0;i<=40;i++){const a=theta*i/40;cp.push([.35+.675*Math.cos(a),.675*Math.sin(a)]);}
-  // Closed corneal volume; endothelial apex is x=1.000.
+  // Anterior surface: on-axis sphere through the limbus point and the anterior
+  // apex (CCT-derived). Posterior (endothelial) surface: apex x=1.000.
+  const limbusY=.675*Math.sin(theta),ax=CORNEA_ANTERIOR_APEX;
+  const frontC=(ax*ax-.77*.77-limbusY*limbusY)/(2*(ax-.77)),frontR=ax-frontC,frontTheta=Math.atan2(limbusY,.77-frontC);
+  for(let i=0;i<=40;i++){const a=frontTheta*i/40;cp.push([frontC+frontR*Math.cos(a),frontR*Math.sin(a)]);}
   for(let i=40;i>=0;i--){const a=theta*i/40;cp.push([.35+.650*Math.cos(a),.650*Math.sin(a)]);}cp.push(cp[0]);
   // Keep a clear corneal window, with an edge ring at the limbus.
   add('cornea',revolve(cp,cut?Math.PI:0,cut?Math.PI:2*Math.PI),'#a6e5ea',.23,.12);

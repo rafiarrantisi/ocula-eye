@@ -1,0 +1,36 @@
+
+ RUN  v3.2.4 C:/Users/rafil/Documents/ChatGPT/Kedokteran
+
+ ✓ tests/evidence/registry.test.ts (9 tests) 86ms
+ ✓ tests/integration/demo-store.test.ts (5 tests) 152ms
+ ✓ tests/domain/content.test.ts (9 tests) 75ms
+ ✓ tests/domain/drOverlay.test.ts (13 tests) 575ms
+ ✓ tests/pilot/validate.test.ts (3 tests) 952ms
+   ✓ pilot validate gate > fails the honest gate for release60 on the 12-case demo pack  411ms
+   ✓ pilot validate gate > fails answer-separation when an answer key is injected into the public manifest  314ms
+ ✓ tests/domain/aqueous.test.ts (19 tests) 34ms
+ ✓ tests/faculty/csvImport.test.ts (23 tests) 44ms
+ ✓ tests/pilot/release-gates.test.ts (8 tests) 66ms
+ ✓ tests/imaging/matching.test.ts (14 tests) 32ms
+ ✓ tests/domain/drpack.test.ts (8 tests) 58ms
+ ✓ tests/integration/demo-faculty.test.ts (2 tests) 159ms
+ ✓ tests/integration/faculty.test.ts (23 tests) 146ms
+ ✓ tests/domain/dr.test.ts (14 tests) 38ms
+ ✓ tests/imaging/scoring.test.ts (12 tests) 36ms
+ ✓ tests/imaging/coordinates.test.ts (15 tests) 26ms
+ ✓ tests/integration/imaging-api.test.ts (9 tests | 1 skipped) 31ms
+ ✓ tests/faculty/csvExport.test.ts (16 tests) 19ms
+ ✓ tests/faculty/reporting.test.ts (12 tests) 25ms
+ ✓ tests/learning/misconceptions.test.ts (13 tests) 24ms
+ ✓ tests/learning/scheduler.test.ts (11 tests) 18ms
+ ✓ tests/learning/bridge.test.ts (9 tests) 17ms
+ ✓ tests/domain/sceneUrl.test.ts (7 tests) 17ms
+ ✓ tests/integration/demo-bridges.test.ts (1 test) 12ms
+ ✓ tests/integration/bridge-api.test.ts (5 tests) 11ms
+
+ Test Files  24 passed (24)
+      Tests  259 passed | 1 skipped (260)
+   Start at  16:46:25
+   Duration  7.69s (transform 3.82s, setup 0ms, collect 12.69s, tests 2.65s, environment 22ms, prepare 12.10s)
+
+vitest exit 0

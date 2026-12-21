@@ -5,7 +5,9 @@ import {Eye,EyeOff,Layers3,BookOpen,ArrowUpRight,ChevronRight,ChevronLeft,Rotate
 import {Button} from '@/components/ui/button';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {Slider} from '@/components/ui/slider';
-import EyeScene from './EyeScene';
+import EyeScene,{type CameraRequest} from './EyeScene';
+import EvidenceInspector,{hasEvidence} from './EvidenceInspector';
+import {parseSceneUrl,mergeSceneSearch,type CameraView,type UiLang,type PanelId} from '../../lib/domain/sceneUrl';
 import MechanismLesson, { SCENARIO_ID } from '../learning/MechanismLesson';
 import ExplorationPanel from './ExplorationPanel';
 import {explorationDefaults,isolationIds,structureVisible,peeledIds} from './exploration';
@@ -46,6 +48,29 @@ export default function Explorer(){
   useEffect(()=>{try{const saved=window.localStorage.getItem('ocula-theme');if(saved==='light'||saved==='dark')setTheme(saved);}catch{/* default gelap */}},[]);
   useEffect(()=>{try{document.documentElement.classList.toggle('ocula-light',theme==='light');window.localStorage.setItem('ocula-theme',theme);}catch{/* abaikan */}},[theme]);
   const stateRef=useRef(state);stateRef.current=state;
+  // Teaching-state contract: selection, side, camera, language, panel <-> URL.
+  const [lang,setLang]=useState<UiLang>('id'),[panel,setPanel]=useState<PanelId>('none');
+  const [cameraRequest,setCameraRequest]=useState<CameraRequest|null>(null),[urlReady,setUrlReady]=useState(false);
+  const cameraView=useRef<CameraView|null>(null),frameKey=useRef<string|null>(null),sourceButton=useRef<HTMLButtonElement>(null);
+  // The drawer only exists for structures with registry evidence.
+  const sourceOpen=panel==='source'&&hasEvidence(state.selected),effectivePanel:PanelId=sourceOpen?'source':'none';
+  const langRef=useRef(lang),panelRef=useRef<PanelId>(effectivePanel);
+  useEffect(()=>{langRef.current=lang;panelRef.current=effectivePanel;},[lang,effectivePanel]);
+  const writeUrl=useCallback(()=>{const s=stateRef.current;const next=mergeSceneSearch(window.location.search,{selected:s.selected,side:s.biometry.side,preset:s.angle,view:cameraView.current,lang:langRef.current,panel:panelRef.current});if(next!==window.location.search)window.history.replaceState(window.history.state,'',window.location.pathname+next+window.location.hash);},[]);
+  useEffect(()=>{
+    const {state:u}=parseSceneUrl(window.location.search,structures.map(x=>x.id));
+    const id=u.selected as StructureId;
+    // Hydration-safe restore from an external system (the URL), as with the saved theme above.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(s=>({...s,selected:id,angle:u.preset,biometry:{...s.biometry,side:u.side},context:isOrbital(id)?'orbit':s.context}));
+    setLang(u.lang);setPanel(u.panel==='source'&&hasEvidence(id)?'source':'none');
+    cameraView.current=u.view;if(u.view)setCameraRequest({view:u.view,rev:1});
+    setUrlReady(true);
+  },[]);
+  // Preset, side, module or reset reframes the camera: drop the stored free pose.
+  useEffect(()=>{if(!urlReady)return;const key=`${state.angle}|${state.biometry.side}|${state.module}|${state.reset}`;if(frameKey.current!==null&&frameKey.current!==key)cameraView.current=null;frameKey.current=key;writeUrl();},[urlReady,state.angle,state.biometry.side,state.module,state.reset,state.selected,lang,effectivePanel,writeUrl]);
+  const onCameraChange=useCallback((v:CameraView)=>{cameraView.current=v;if(urlReady)writeUrl();},[urlReady,writeUrl]);
+  const closeSource=useCallback(()=>{setPanel('none');requestAnimationFrame(()=>sourceButton.current?.focus());},[]);
   const update=useCallback((patch:Partial<SceneState>)=>setState(s=>({...s,...patch})),[]);
   const choose=useCallback((id:StructureId)=>setState(s=>({...s,selected:id,opacity:1,isolated:s.isolated?id:null,multiIsolated:s.multiIsolated.length&&!s.multiIsolated.includes(id)?[...s.multiIsolated,id]:s.multiIsolated,context:isOrbital(id)?'orbit':s.context,peel:peeledIds(s.peel).includes(id)?0:s.peel,hidden:s.hidden.filter(x=>x!==id),detail:null,detailSub:null})),[]);
   const openModule=useCallback((id:ModuleId)=>{setState(s=>({...initial,biometry:s.biometry,module:id,selected:id==='anatomy'?'lens':id==='aqueous'?'ciliary':id==='mechanism'?'retina':'lens',drScenario:'normal_barrier',drFocus:[],reset:s.reset+1}));setTour(null);setQuestion(null);setInspectorTab('overview');setMobileLayers(false);},[]);
@@ -81,7 +106,7 @@ export default function Explorer(){
     update({view:'cutaway',isolated:null});
   };
   const setStep=(n:number)=>update({step:n,selected:flowSteps[n].structure,opacity:1});
-  const reset=()=>{setState(s=>({...initial,module:s.module,selected:s.module==='aqueous'?'ciliary':'lens',reset:s.reset+1}));setProduction(2.5);setFacility(.3);setUveoscleral(.5);setAqRev(r=>r+1);setTour(null);};
+  const reset=()=>{cameraView.current=null;setPanel('none');setState(s=>({...initial,module:s.module,selected:s.module==='aqueous'?'ciliary':'lens',reset:s.reset+1}));setProduction(2.5);setFacility(.3);setUveoscleral(.5);setAqRev(r=>r+1);setTour(null);};
   useEffect(()=>{
     if(!state.playing)return;
     if(state.module==='aqueous'){const id=setInterval(()=>setState(s=>{const n=(s.step+1)%5;return {...s,step:n,selected:flowSteps[n].structure};}),5200/state.speed);return()=>clearInterval(id);}
@@ -106,7 +131,7 @@ export default function Explorer(){
     <header className="app-header">
       <a href="#explorer" className="brand" aria-label="Ocula atlas mata"><span className="brand-symbol"><Eye size={26} strokeWidth={1.35}/></span><span>ocula<span className="brand-period">.</span></span><span className="brand-divider"/><span className="brand-caption">OPHTHALMOLOGY ATLAS</span></a>
       <nav className="top-nav" aria-label="Navigasi utama"><button className="active" onClick={()=>{setModal(null);setFocus(false);}}>Explorer</button><button onClick={()=>setModal('guide')}>Panduan belajar</button><button onClick={()=>setModal('sources')}>Sumber & model <ArrowUpRight size={14}/></button><a className="top-nav-link" href="/lab">Lab latihan</a><a className="top-nav-link" href="/faculty">Fakultas</a></nav>
-      <div className="header-end"><button className="theme-toggle" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} title={theme==='dark'?'Ganti ke tema terang':'Ganti ke tema gelap'} aria-label={theme==='dark'?'Ganti ke tema terang':'Ganti ke tema gelap'}>{theme==='dark'?<Sun size={16}/>:<Moon size={16}/>}</button><span className="language">ID <span>/ EN istilah</span></span><span className="edition">EDISI 01</span></div>
+      <div className="header-end"><button className="theme-toggle" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} title={theme==='dark'?'Ganti ke tema terang':'Ganti ke tema gelap'} aria-label={theme==='dark'?'Ganti ke tema terang':'Ganti ke tema gelap'}>{theme==='dark'?<Sun size={16}/>:<Moon size={16}/>}</button><button type="button" className="language" onClick={()=>setLang(l=>l==='id'?'en':'id')} aria-label={lang==='id'?'Ganti bahasa ke Inggris':'Switch language to Indonesian'} title={lang==='id'?'Bahasa: Indonesia':'Language: English'}><b className={lang==='id'?'on':''}>ID</b> <span>/</span> <b className={lang==='en'?'on':''}>EN</b></button><span className="edition">EDISI 01</span></div>
     </header>
     <div className="workspace">
       {mobileLayers&&<button className="sidebar-scrim" onClick={()=>setMobileLayers(false)} aria-label="Tutup daftar struktur"/>}
@@ -120,7 +145,7 @@ export default function Explorer(){
       <main id="explorer" className="explorer-main">
         <div className="viewer-bar"><div className="breadcrumb"><button className="mobile-menu" onClick={()=>setMobileLayers(true)} aria-label="Buka daftar struktur"><PanelLeft size={18}/></button><span>Atlas</span><ChevronRight size={13}/><span>Mata</span><ChevronRight size={13}/><strong>{module.title}</strong></div><div className="viewer-bar-end"><span className="live-3d">3D INTERAKTIF</span><IconButton label={focus?'Keluar mode fokus':'Mode fokus'} active={focus} onClick={()=>setFocus(!focus)}>{focus?<Minimize2/>:<Maximize2/>}</IconButton></div></div>
         <section className="viewport" aria-label="Area model mata 3D">
-          <EyeScene state={state} onSelect={choose} onDetailSelect={selectDetailSub} flow={{production:flowInput.production,facility:flowInput.facility,uveoscleral:flowInput.uveoscleral}}/>
+          <EyeScene state={state} cameraRequest={cameraRequest} onCameraChange={onCameraChange} onSelect={choose} onDetailSelect={selectDetailSub} flow={{production:flowInput.production,facility:flowInput.facility,uveoscleral:flowInput.uveoscleral}}/>
           <div className="scene-heading"><p className="eyebrow">{state.detail?detailEyebrow[state.detail]:state.module==='anatomy'?'ANATOMI REGIONAL':state.module==='aqueous'?'FISIOLOGI DINAMIS':'PATOFISIOLOGI LENSA'} <span> / {module.number}</span></p><h1>{state.detail?detailHeading[state.detail]:module.heading}</h1><p>{state.detail?'Skala skematik diperbesar.':state.module==='anatomy'?'Putar. Pisahkan. Pahami.':state.module==='aqueous'?'Dari prosesus siliaris ke sirkulasi vena.':'Amati lokasi opasitas dan dampak optiknya.'}</p></div>
           {!state.detail&&<div className="view-switch" role="group" aria-label="Mode tampilan">{([{id:'intact',label:'Utuh',icon:Eye},{id:'cutaway',label:'Cutaway',icon:Box},{id:'exploded',label:'Exploded',icon:Layers3}] as const).map(v=><button key={v.id} className={state.view===v.id?'active':''} aria-pressed={state.view===v.id} onClick={()=>update({view:v.id})}><v.icon size={15}/><span>{v.label}</span></button>)}</div>}
           {state.detail&&<div className="isolate-banner"><Focus size={14}/><span>{detailBanner[state.detail]}</span><button onClick={exitDetail} aria-label="Kembali ke seluruh mata"><X size={14}/></button></div>}
@@ -160,6 +185,8 @@ export default function Explorer(){
             {(()=>{const l=microItemsOf(state.detail).find(x=>x.id===state.detailSub);if(!l)return <p className="small-note">Klik slab 3D, label, atau tombol di atas untuk fokus ke satu lapis — klik lagi untuk melepas dan melihat semuanya terang.</p>;return <><Fold title="Deskripsi & ukuran" defaultOpen><p className="fold-thickness">{l.thickness}</p><p>{l.description}</p></Fold><Fold title="Peran"><p>{l.role}</p></Fold><Fold title="Korelasi klinis"><p>{l.clinical}</p>{state.detail==='angle'&&<p className="small-note">Baca seperti gonioskopi, posterior → anterior: pita badan siliaris → scleral spur → TM posterior berpigmen → TM anterior → garis Schwalbe. Tampilan Anterior pada mode ini adalah skema cermin (bukan pandangan langsung) agar urutan di atas terbaca.</p>}</Fold>{state.detail==='lens'&&<div className="detail-section"><h3>Akomodasi (skematik)</h3><Range label="Jauh → dekat" value={state.accommodation} min={0} max={100} onChange={v=>update({accommodation:v})} unit="%"/><p className="small-note">{ACCOMMODATION_NOTE}</p></div>}{state.detail==='iris-ciliary'&&<div className="detail-section"><h3>Kontraksi otot (skematik)</h3><Range label="Rileks → kontraksi" value={state.accommodation} min={0} max={100} onChange={v=>update({accommodation:v})} unit="%"/><p className="small-note">Massa otot bergeser anterior + sentripetal ke ekuator lensa; anterior menebal, cincin menyempit, zonula mengendur. Otot yang sama menggerakkan lensa pada tampilan detail lensa. Presbiopia = kekakuan lensa–khoroid, bukan hilangnya gaya otot.</p></div>}<div className="structure-controls"><Button variant="outline" className="isolate-button" onClick={exitDetail}><X size={16}/>Kembali ke seluruh mata</Button></div></>;})()}
           </>:state.module==='anatomy'?<>
             <div className="structure-title"><span className="tissue-category"><i style={{background:selected.color}}/>{selected.group}</span><h2>{selected.name}</h2><p>{selected.latin}</p></div>
+            {hasEvidence(selected.id)&&<button ref={sourceButton} type="button" data-evidence-toggle className={`evidence-toggle ${sourceOpen?'active':''}`} aria-expanded={sourceOpen} onClick={()=>sourceOpen?closeSource():setPanel('source')}><BookOpen size={14}/>{lang==='id'?'Sumber':'Sources'}</button>}
+            {sourceOpen&&<EvidenceInspector structure={selected.id} structureName={lang==='id'?selected.name:selected.latin} lang={lang} onClose={closeSource}/>}
             <div className="inspector-tabs" role="group" aria-label="Jenis penjelasan"><button className={inspectorTab==='overview'?'active':''} onClick={()=>setInspectorTab('overview')}>Ringkasan</button><button className={inspectorTab==='clinical'?'active':''} onClick={()=>setInspectorTab('clinical')}>Korelasi klinis</button></div>
             {inspectorTab==='overview'?<><p className="main-description">{selected.description}</p><div className="fact-chip"><Info size={14}/>{selected.fact}</div><Fold title="Fungsi"><p>{selected.function}</p></Fold><Fold title="Hubungan spasial"><p>{selected.relation}</p></Fold></>:<div className="clinical-note"><span className="eyebrow">DARI ANATOMI KE KLINIK</span><p>{selected.clinical}</p>{state.selected==='lens'&&<Button variant="ghost" onClick={()=>openModule('cataract')}>Buka modul katarak <ArrowRight size={15}/></Button>}</div>}
             <div className="structure-controls"><Button variant="outline" className={`isolate-button ${isolation.length?'active':''}`} onClick={()=>update({isolated:isolation.length?null:state.selected,multiIsolated:[]})}><Focus size={16}/>{isolation.length?'Keluar isolasi':'Isolasi struktur'}</Button><Range label="Opasitas struktur terpilih" value={Math.round(state.opacity*100)} min={10} onChange={v=>update({opacity:v/100})} unit="%"/>{state.selected==='cornea'&&<Button variant="outline" className="isolate-button" onClick={()=>enterDetail('cornea')}><MoveUpRight size={16}/>Detail 5 lapis kornea</Button>}{['trabecular','schlemm','anterior'].includes(state.selected)&&<Button variant="outline" className="isolate-button" onClick={()=>enterDetail('angle')}><MoveUpRight size={16}/>Detail sudut iridokorneal</Button>}{state.selected==='lens'&&<Button variant="outline" className="isolate-button" onClick={()=>enterDetail('lens')}><MoveUpRight size={16}/>Detail lensa + akomodasi</Button>}{['iris','ciliary','zonules'].includes(state.selected)&&<Button variant="outline" className="isolate-button" onClick={()=>enterDetail('iris-ciliary')}><MoveUpRight size={16}/>Detail iris & badan siliaris</Button>}{['retina','vitreous'].includes(state.selected)&&<Button variant="outline" className="isolate-button" onClick={()=>enterDetail('retina')}><MoveUpRight size={16}/>Detail 10 lapis retina</Button>}{state.selected==='optic'&&<Button variant="outline" className="isolate-button" onClick={()=>enterDetail('onh')}><MoveUpRight size={16}/>Detail kepala saraf optik</Button>}</div>

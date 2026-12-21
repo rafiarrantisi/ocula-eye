@@ -17,7 +17,9 @@
     "content:validate": "node scripts/content/validate.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db/migrate.mjs",
-    "pilot:validate": "node scripts/pilot/validate.mjs"
+    "pilot:validate": "node scripts/pilot/validate.mjs",
+    "evidence:validate": "node scripts/evidence/validate.mjs",
+    "evidence:export": "node scripts/evidence/validate.mjs --write docs/ocula/01"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

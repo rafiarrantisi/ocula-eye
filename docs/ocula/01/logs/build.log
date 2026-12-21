@@ -1,0 +1,82 @@
+
+  vinext build  (Vite 8.0.13)
+
+[1/5] analyze client references...
+[2Ktransforming...✓ 420 modules transformed.
+rendering chunks...
+✓ built in 2.69s
+[2/5] analyze server references...
+[2Ktransforming...✓ 293 modules transformed.
+rendering chunks...
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vinext:og-inline-fetch-assets (22%)
+  - vinext:middleware-server-only (18%)
+  - alias (15%)
+  - vinext:css-data-url (9%)
+  - vinext:validate-middleware-exports (6%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 6.29s
+[3/5] build rsc environment...
+[2Ktransforming...✓ 417 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 2.15s
+[4/5] build client environment...
+[2Ktransforming...✓ 2104 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[PLUGIN_TIMINGS] Your build spent significant time in plugins. Here is a breakdown:
+  - vinext:css-data-url (22%)
+  - vinext:middleware-server-only (15%)
+  - vinext:og-inline-fetch-assets (13%)
+  - alias (9%)
+  - rsc:scan-strip (8%)
+See https://rolldown.rs/options/checks#plugintimings for more details.
+
+✓ built in 9.13s
+[5/5] build ssr environment...
+[2Ktransforming...✓ 298 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 2.66s
+
+  Route (app)
+  ┌ ? /                                      
+  ├ λ /api/attempts                          
+  ├ λ /api/attempts/:id/bridge               
+  ├ λ /api/attempts/:id/draft                
+  ├ λ /api/attempts/:id/feedback             
+  ├ λ /api/attempts/:id/submit               
+  ├ λ /api/faculty/assignments               
+  ├ λ /api/faculty/assignments/:id/export    
+  ├ λ /api/faculty/assignments/:id/report    
+  ├ λ /api/faculty/assignments/:id/reveal    
+  ├ λ /api/faculty/cohorts                   
+  ├ λ /api/faculty/cohorts/:id/import        
+  ├ λ /api/faculty/cohorts/:id/import-confirm
+  ├ λ /api/faculty/overview                  
+  ├ λ /api/learner/assignments               
+  ├ λ /api/packs/:releaseId                  
+  ├ λ /api/preview-session                   
+  ├ ? /faculty                               
+  ├ ƒ /faculty/cohorts/:id                   
+  ├ ? /lab                                   
+  ├ ƒ /lab/:caseId                           
+  ├ ? /learner                               
+  └ ? /learner/sign-in                       
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+build exit 0

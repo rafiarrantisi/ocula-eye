@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {Biometry,SceneState,StructureId,SectionSettings} from './types';
 import {isOrbital} from './orbitContent.ts';
+import {CORNEA_ANTERIOR_APEX,UNIT_MM} from './geometry.ts';
 export const DEFAULT_BIOMETRY:Biometry={side:'right',axialLength:24,chamberDepth:3.2,pupilDiameter:3.6,age:35,preset:'reference'};
 export const DEFAULT_SECTION:SectionSettings={azimuth:90,elevation:0,offset:0,flipped:false,showPlane:false};
 export const explorationDefaults={context:'globe' as const,biometry:DEFAULT_BIOMETRY,section:DEFAULT_SECTION,multiIsolated:[] as StructureId[],peel:0,explosionGap:1,connectors:true};
@@ -56,7 +57,7 @@ export function biometricPoint(v:THREE.Vector3,id:StructureId,b:Biometry){
  }
  // Length changes the posterior segment while the cornea and lens stay fixed.
  if((!isOrbital(id)&&id!=='lens')||id==='tenon'){
-   if(p.x<.30){const posterior=1.025-b.axialLength/12;p.x=.30+(p.x-.30)*(.30-posterior)/1.37;}
+   if(p.x<.30){const posterior=CORNEA_ANTERIOR_APEX-b.axialLength/UNIT_MM;p.x=.30+(p.x-.30)*(.30-posterior)/1.37;}
  }
  if(id==='vitreous'&&v.x>0&&r<.39){
    const lensBack=center-half*Math.sqrt(1-(r/.39)**2);

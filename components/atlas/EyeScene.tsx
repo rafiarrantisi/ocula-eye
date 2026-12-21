@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
+import {formatCameraView,type CameraView,type Vec3} from '../../lib/domain/sceneUrl';
+const roundPose=(n:number)=>Math.round(n*1000)/1000;
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {buildEye,anchors,explosion,disposeObject,flowPaths,buildCorneaSection,buildAngleWedge,buildLensSection,buildIrisCiliarySection,buildRetinaSection,buildONHSection,convectionLoops,microAnchors} from './geometry';
 import {structures,corneaLayers,angleStructures,lensLayers,irisCiliaryStructures,retinaLayers,onhStructures,SCATTER_K} from './content';
@@ -24,12 +26,17 @@ const detailLists: Record<string,{id:string;name:string;color:string}[]> = {
   onh: onhStructures.map(l=>({id:l.id,name:l.name,color:l.color})),
 };
 
-export default function EyeScene({state,onSelect,onDetailSelect,flow}:{state:SceneState;onSelect:(id:StructureId)=>void;onDetailSelect?:(sub:string)=>void;flow?:FlowParams}){
+export interface CameraRequest {view:CameraView;rev:number}
+export default function EyeScene({state,onSelect,onDetailSelect,flow,cameraRequest,onCameraChange}:{state:SceneState;onSelect:(id:StructureId)=>void;onDetailSelect?:(sub:string)=>void;flow?:FlowParams;cameraRequest?:CameraRequest|null;onCameraChange?:(view:CameraView)=>void}){
   const host=useRef<HTMLDivElement>(null),labels=useRef<HTMLDivElement>(null),detailLabels=useRef<HTMLDivElement>(null);
   const current=useRef(state),select=useRef(onSelect),detailSelect=useRef(onDetailSelect),flowRef=useRef(flow);
   const [error,setError]=useState('');
   const [ready,setReady]=useState(false);
-  useEffect(()=>{current.current=state;select.current=onSelect;detailSelect.current=onDetailSelect;flowRef.current=flow;},[state,onSelect,onDetailSelect,flow]);
+  const cameraChange=useRef(onCameraChange),pendingCamera=useRef<CameraView|null>(null);
+  useEffect(()=>{current.current=state;select.current=onSelect;detailSelect.current=onDetailSelect;flowRef.current=flow;cameraChange.current=onCameraChange;},[state,onSelect,onDetailSelect,flow,onCameraChange]);
+  // A requested pose (e.g. restored from a shared URL) is applied in the next
+  // frame, after preset framing, so it wins over the automatic camera.
+  useEffect(()=>{if(cameraRequest)pendingCamera.current=cameraRequest.view;},[cameraRequest]);
   useEffect(()=>{
     if(!host.current)return;const el=host.current;
     let renderer:THREE.WebGLRenderer;
@@ -39,7 +46,11 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow}:{state:Sce
     el.insertBefore(renderer.domElement,el.firstChild);renderer.domElement.setAttribute('aria-label','Model 3D mata. Seret untuk memutar, gulir untuk zoom, klik struktur untuk memilih. Gunakan tombol arah saat model difokuskan untuk memutar.');renderer.domElement.tabIndex=0;
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(34,1,.05,50);camera.position.set(2.4,1.1,4.05);
-    const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=1.15;controls.maxDistance=20;controls.enablePan=true;controls.target.set(-.02,0,0);controls.rotateSpeed=.7;
+    const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+    const cameraPose=():CameraView=>({position:camera.position.toArray().map(roundPose) as Vec3,target:controls.target.toArray().map(roundPose) as Vec3});
+    const publishCamera=()=>{const pose=cameraPose();el.dataset.camera=formatCameraView(pose);cameraChange.current?.(pose);};
+    controls.addEventListener('end',publishCamera);
+    controls.dampingFactor=.075;controls.minDistance=1.15;controls.maxDistance=20;controls.enablePan=true;controls.target.set(-.02,0,0);controls.rotateSpeed=.7;
     const amb=new THREE.AmbientLight('#c0d8e9',1.7);scene.add(amb);
     const key=new THREE.DirectionalLight('#fff0d4',3.1);key.position.set(2,4,5);scene.add(key);
     const fill=new THREE.DirectionalLight('#8eb9df',1.35);fill.position.set(-4,0,3);scene.add(fill);
@@ -356,6 +367,7 @@ export default function EyeScene({state,onSelect,onDetailSelect,flow}:{state:Sce
         glare.scale.setScalar(1+.04*Math.sin(pulseT*7));
       }
       if(s.module==='cataract')rayLines.forEach((l,i)=>{(l.material as THREE.LineBasicMaterial).opacity=s.playing?.28+.12*Math.sin(time*2+i):.35;});
+      if(pendingCamera.current){const v=pendingCamera.current;pendingCamera.current=null;focusAnim=null;controls.target.set(...v.target);camera.position.set(...v.position);controls.update();el.dataset.camera=formatCameraView(v);}
       controls.update();
       const basic:StructureId[]=s.module==='aqueous'?['ciliary','posterior','anterior','trabecular','schlemm']:s.module==='cataract'?['lens','iris','retina']:['sclera','retina','cornea','lens','optic'];
       if(s.context==='orbit')basic.splice(0,basic.length,'rectus-superior','rectus-lateral','lacrimal-gland','nasolacrimal','optic');if(isolationIds(s).length)basic.splice(0,basic.length,...isolationIds(s));if(!basic.includes(s.selected))basic.push(s.selected);

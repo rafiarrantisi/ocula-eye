@@ -1,7 +1,7 @@
 import {orbitAnchors} from '../components/atlas/orbitGeometry.ts';
 import {isOrbital} from '../components/atlas/orbitContent.ts';
 import assert from 'node:assert/strict';
-import {buildEye,disposeObject,anchors,flowPaths,EYE,buildCorneaSection,buildAngleWedge,buildLensSection,buildIrisCiliarySection,buildRetinaSection,buildONHSection,convectionLoops,microAnchors} from '../components/atlas/geometry.ts';
+import {buildEye,disposeObject,anchors,flowPaths,EYE,CORNEA_CCT_MM,CORNEA_ANTERIOR_APEX,CORNEA_ENDOTHELIUM_APEX,UNIT_MM,buildCorneaSection,buildAngleWedge,buildLensSection,buildIrisCiliarySection,buildRetinaSection,buildONHSection,convectionLoops,microAnchors} from '../components/atlas/geometry.ts';
 import {structures,sources,illustrativeIOP,corneaLayers,angleStructures,lensLayers,irisCiliaryStructures,retinaLayers,onhStructures,aqueousBalance,applyLighting,straylightGain} from '../components/atlas/content.ts';
 import * as THREE from 'three';
 
@@ -36,8 +36,25 @@ for(const path of flowPaths()){
   }
 }
 console.log('Aqueous routes: do not cross lens; pass through pupil; remain within cornea.');
+// #cornea-cct (evidence C-CORNEA-007): measure the built mesh on the optical axis.
+for(const cut of [false,true]){
+  const eye=buildEye(cut),xs=[];
+  eye.parts.cornea.traverse(o=>{if(!(o instanceof THREE.Mesh)||o.geometry.type==='TorusGeometry')return;const p=o.geometry.getAttribute('position');for(let i=0;i<p.count;i++)if(Math.hypot(p.getY(i),p.getZ(i))<1e-6)xs.push(p.getX(i));});
+  const front=Math.max(...xs),back=Math.min(...xs.filter(x=>x>.9));
+  assert.ok(Math.abs(front-CORNEA_ANTERIOR_APEX)<1e-6&&Math.abs(back-CORNEA_ENDOTHELIUM_APEX)<1e-6,'Cornea apices on axis.');
+  const cct=(front-back)*UNIT_MM;
+  assert.ok(cct>=.473&&cct<=.597,`Central corneal thickness ${cct.toFixed(3)} mm outside 0.473-0.597 mm.`);
+  assert.ok(Math.abs(cct-CORNEA_CCT_MM)<.001);
+  // #cornea-relations (C-CORNEA-001/004): cornea anterior to iris and anterior chamber; no vessels in cornea group.
+  const cornea=new THREE.Box3().setFromObject(eye.parts.cornea),ac=new THREE.Box3().setFromObject(eye.parts.anterior),iris=new THREE.Box3().setFromObject(eye.parts.iris);
+  assert.ok(cornea.max.x>ac.max.x&&cornea.max.x>iris.max.x,'Cornea is the most anterior globe structure.');
+  assert.ok(ac.max.x<=CORNEA_ENDOTHELIUM_APEX+1e-6,'Anterior chamber stays behind the endothelium.');
+  disposeObject(eye.root);
+  if(!cut)console.log(`Cornea: CCT ${cct.toFixed(3)} mm on axis (evidence 0.473-0.597 mm); anterior to chamber and iris.`);
+}
 // Fase 1: tampilan detail kornea + sudut. Skala skematik, jadi yang dicek adalah
 // urutan anterior→posterior / apeks→basis, kelengkapan inventory, dan buffer valid.
+// #cornea-layer-order (evidence C-CORNEA-002/006)
 assert.deepEqual(corneaLayers.map(l=>l.id),['epithelium','bowman','stroma','descemet','endothelium']);
 assert.deepEqual(angleStructures.map(l=>l.id),['schwalbe','uveal-tm','corneoscleral-tm','jct','schlemm-detail','collector','spur']);
 // Fase 2: lensa + iris-siliaris. Builder lensa diparametri akomodasi 0 (jauh) → 1 (dekat).

@@ -1,0 +1,9 @@
+$ node scripts/evidence/validate.mjs --fixture tests/fixtures/evidence/broken.ts --export brokenClaimLink
+link-claim-missing structure:cornea: unknown claim C-CORNEA-099
+claim-orphan claim:C-CORNEA-007: claim is not linked to any structure
+evidence:validate FAILED (2 issues).
+exit 1
+
+$ node scripts/evidence/validate.mjs (asli)
+evidence:validate passed (ocula-evidence v0.1.0: 2 sources, 7 claims, 1 structure links).
+exit 0
