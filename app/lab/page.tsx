@@ -1,3 +1,4 @@
+import DocHeader from '@/components/ocula/DocHeader';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import './lab.css';
@@ -23,7 +24,7 @@ export default async function LabHome() {
   const demo = process.env.LAB_DEMO_STORE === '1';
   return (
     <main className="lab-page">
-      <div className="lab-topbar"><span>ocula<span className="brand-period">.</span></span><nav><a href="/">Atlas</a><a href="/faculty">Fakultas</a></nav></div>
+      <DocHeader current="lab" />
       <p className="lab-eyebrow">OCULA · LAB LATIHAN</p>
       <h1>Latihan interpretasi fundus</h1>
       <p className="lab-note">

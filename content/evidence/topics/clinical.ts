@@ -13,7 +13,7 @@ const claims: EvidenceClaim[] = [
     ],
     scope: 'Mekanisme TIO pada POAG; neuropati optik multifaktor.', uncertainty: 'low', representation: 'qualitative',
     designImplication: 'Langkah "resistensi trabekular naik" menurunkan C; catatan menegaskan TIO normal tidak menyingkirkan glaukoma.',
-    code: ['components/teach/scenes/physiology.tsx#resistance'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+    code: ['content/scenes/aqueous-balance.ts#resistance'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
     corroborationGap: 'AAO PPP POAG belum dibaca.',
   },
   {
@@ -26,13 +26,13 @@ const claims: EvidenceClaim[] = [
     ],
     scope: 'Kelas obat dan jaringan target; tanpa dosis, indikasi pasien, atau efek samping.', uncertainty: 'low', representation: 'qualitative',
     designImplication: 'Tiap kelas obat menyorot satu jaringan target dan menggerakkan satu parameter Goldmann (F turun atau U naik).',
-    code: ['components/teach/scenes/clinical.tsx#drugs', 'components/teach/scenes/physiology.tsx#production'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+    code: ['content/scenes/interventions.ts#drugs', 'content/scenes/aqueous-balance.ts#production'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
   },
 ];
 
 
 const sp = (code: string[], test: string[]) => ({ code, test, review: 'source-checked' as const });
-const CL = 'components/teach/scenes/clinical.tsx';
+const CS = 'content/scenes/';
 claims.push(
   {
     id: 'C-PACG-001', scene: 'teach/pupil-block', structure: 'scene:pupil-block',
@@ -43,7 +43,7 @@ claims.push(
     ],
     scope: 'Mekanisme blok pupil relatif primer.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'pupilBlockState: tahap 1 aposisi → tahap 2 tekanan posterior>anterior + iris melengkung → tahap 3 bombé + sudut tertutup + akses TM tertutup; tanpa angka TIO.',
-    ...sp(['lib/domain/clinical/pupilBlock.ts#pupilBlockState', CL + '#pupilBlockScene'], ['tests/domain/pupilBlock.test.ts']),
+    ...sp(['lib/domain/clinical/pupilBlock.ts#pupilBlockState', CS + 'pupil-block.ts#relative-block'], ['tests/domain/pupilBlock.test.ts']),
     corroborationGap: 'AAO PPP Primary Angle-Closure Disease belum dibaca.',
   },
   {
@@ -61,7 +61,7 @@ claims.push(
     refs: [{ sourceId: S.acg.id, locator: 'Treatment / Management', quote: 'create a small hole in the peripheral iris, allowing aqueous humor to flow from the posterior chamber' }],
     scope: 'Prinsip mekanisme; tanpa parameter laser atau indikasi pasien.', uncertainty: 'low', representation: 'qualitative',
     designImplication: 'Dengan iridotomi, perbedaan tekanan hilang dan iris mendatar (turunan mekanistik, tidak dijamin klinis).',
-    ...sp(['lib/domain/clinical/pupilBlock.ts#iridotomy', CL + '#lpi'], ['tests/domain/pupilBlock.test.ts']),
+    ...sp(['lib/domain/clinical/pupilBlock.ts#iridotomy', CS + 'interventions.ts#lpi'], ['tests/domain/pupilBlock.test.ts']),
     corroborationGap: 'Pendataran iris setelah LPI diturunkan dari mekanisme, belum dikutip dari studi AS-OCT.',
   },
   {
@@ -70,7 +70,7 @@ claims.push(
     refs: [{ sourceId: S.acg.id, locator: 'Continuing Education Activity', quote: 'a shallow anterior chamber, corneal edema, fixed dilated pupil, conjunctival injection around the limbus (ciliary flush), and a closed angle on gonioscopy' }],
     scope: 'Korelasi pemeriksaan; bukan algoritme diagnosis.', uncertainty: 'low', representation: 'qualitative',
     designImplication: 'Teks langkah patologi PACG dan langkah blok pupil menyebut temuan ini; gambar tidak meniru foto pasien.',
-    ...sp([CL + '#pacg'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#pacg'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber; AAO PPP belum dibaca.',
   },
   {
@@ -79,7 +79,7 @@ claims.push(
     refs: [{ sourceId: S.oag.id, locator: 'Continuing Education Activity; Introduction', quote: 'characterized by an open angle of the anterior chamber, typical optic nerve head changes, retinal nerve fiber layer thinning, and progressive loss of peripheral vision' }],
     scope: 'Definisi klinis.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Panel diskus: rasio cup diperbesar secara skematik (0,3 → 0,75), bukan nilai ambang diagnostik.',
-    ...sp([CL + '#poag'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#poag'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber; AAO PPP POAG belum dibaca.',
   },
   {
@@ -91,7 +91,7 @@ claims.push(
     ],
     scope: 'Morfologi katarak dewasa.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Panel lensa: nuklear = cakram sentral cokelat, kortikal = jari-jari perifer; selaras dengan modul katarak atlas.',
-    ...sp([CL + '#cataract', 'components/atlas/content.ts#cataracts'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#cataract', 'components/ocula/scenes/pathology.ts#cataract'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber (dua lokasi dalam bab yang sama).',
   },
   {
@@ -100,7 +100,7 @@ claims.push(
     refs: [{ sourceId: S.phaco.id, locator: 'Introduction', quote: 'the remaining cortical matter is removed from the capsular bag, and a foldable IOL is implanted' }],
     scope: 'Prinsip tindakan; bukan instruksi operasi.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Langkah intervensi menampilkan kapsul dipertahankan dan IOL di kantong kapsul, tanpa detail teknik.',
-    ...sp([CL + '#phaco'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'interventions.ts#phaco'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber.',
   },
   {
@@ -112,7 +112,7 @@ claims.push(
     ],
     scope: 'Mekanisme dan temuan; bukan klasifikasi derajat.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Fundus sintetis berlabel; tidak memakai foto pasien.',
-    ...sp([CL + '#dr'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#dr'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber (dua lokasi dalam bab yang sama); klasifikasi ETDRS belum dirujuk.',
   },
   {
@@ -121,7 +121,7 @@ claims.push(
     refs: [{ sourceId: S.amd.id, locator: 'Pathophysiology', quote: 'The structures involved in the disease process are the photoreceptor cells in the outer retina, the retinal pigment epithelium (RPE), Bruch’s membrane' }],
     scope: 'AMD kering/drusen; neovaskular tidak digambar.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Panel lapisan menempatkan drusen di antara RPE dan Bruch.',
-    ...sp([CL + '#amd'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#amd'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber.',
   },
   {
@@ -130,7 +130,7 @@ claims.push(
     refs: [{ sourceId: S.rd.id, locator: 'Introduction', quote: 'fluid passing from the vitreous cavity via a retinal tear or a break into the potential space' }],
     scope: 'Klasifikasi dan mekanisme.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Panel menampilkan cairan subretina di antara retina sensorik dan RPE.',
-    ...sp([CL + '#rd'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#rd'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber.',
   },
   {
@@ -139,7 +139,7 @@ claims.push(
     refs: [{ sourceId: S.keratoconus.id, locator: 'Continuing Education Activity', quote: 'a progressive bilateral corneal ectatic disorder characterized by cone-like steepening of the cornea, irregular stromal thinning' }],
     scope: 'Morfologi.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Profil kornea patologis menipis dan menonjol; ketebalan diperbesar.',
-    ...sp([CL + '#cornea'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#cornea'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Satu sumber.',
   },
   {
@@ -148,7 +148,7 @@ claims.push(
     refs: [{ sourceId: 'ludwig-2023-cornea', locator: 'Clinical Significance', quote: 'Fuchs dystrophy is a malady in which the corneal endothelial cells die' }],
     scope: 'Mekanisme kualitatif.', uncertainty: 'low', representation: 'qualitative',
     designImplication: 'Teks langkah penyakit kornea menautkan Fuchs ke peran pompa endotel (C-CORNEA-006).',
-    ...sp([CL + '#Fuchs'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'pathology.ts#Fuchs'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Bab khusus Fuchs (NBK545248) belum dibaca.',
   },
   {
@@ -157,7 +157,7 @@ claims.push(
     refs: [{ sourceId: S.oct.id, locator: 'Introduction; Time-Domain OCT', quote: 'uses a low-coherence interferometer to measure the time delay and magnitude of backscattered light from different tissue depths' }],
     scope: 'Prinsip modalitas.', uncertainty: 'low', representation: 'qualitative',
     designImplication: 'Panel potongan diberi label "potongan geometris — bukan OCT hasil akuisisi" secara permanen.',
-    ...sp([CL + '#imagingScene'], ['tests/teach/clinical.test.ts']),
+    ...sp([CS + 'imaging.ts#scan-line'], ['tests/teach/clinical.test.ts']),
     corroborationGap: 'Satu sumber.',
   },
   {
@@ -166,7 +166,7 @@ claims.push(
     refs: [{ sourceId: S.hvf.id, locator: 'Introduction / Anatomy', quote: 'The blind spot is located between 10° to 20° temporal to the point of fixation' }],
     scope: 'Lapang pandang normal.', uncertainty: 'low', representation: 'schematic',
     designImplication: 'Lapang pandang mata kanan menempatkan bintik buta ±15° di sisi temporal (kanan gambar, dilihat pasien).',
-    ...sp([CL + '#perimetry'], ['tests/teach/clinical.test.ts']),
+    ...sp([CS + 'imaging.ts#perimetry'], ['tests/teach/clinical.test.ts']),
     corroborationGap: 'Satu sumber; konsisten dengan C-RETINA-001 (diskus nasal).',
   },
   {
@@ -178,7 +178,7 @@ claims.push(
     ],
     scope: 'Prinsip jalur alternatif; bukan teknik bedah atau janji hasil.', uncertainty: 'moderate', representation: 'schematic',
     designImplication: 'Langkah filtrasi menggambar jalur ke ruang subkonjungtiva sebagai prinsip, tanpa detail flap/sklerostomi.',
-    ...sp([CL + '#filtration'], ['tests/teach/scenes.test.ts']),
+    ...sp([CS + 'interventions.ts#filtration'], ['tests/teach/scenes.test.ts']),
     corroborationGap: 'Bab khusus trabekulektomi belum dibaca; mekanisme jalur subkonjungtiva trabekulektomi diinferensikan dari kategori filtrasi.',
   },
 );

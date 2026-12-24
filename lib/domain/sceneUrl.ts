@@ -45,11 +45,11 @@ function pick<T extends string>(raw: string | null, allowed: readonly T[], fallb
 
 const round = (n: number) => Math.round(n * PRECISION) / PRECISION;
 
-export function parseCameraView(raw: string): CameraView | null {
+export function parseCameraView(raw: string, limit = COORD_LIMIT): CameraView | null {
   const parts = raw.split(',');
   if (parts.length !== 6 || parts.some(p => p.trim() === '')) return null;
   const n = parts.map(Number);
-  if (n.some(x => !Number.isFinite(x) || Math.abs(x) > COORD_LIMIT)) return null;
+  if (n.some(x => !Number.isFinite(x) || Math.abs(x) > limit)) return null;
   const position: Vec3 = [n[0], n[1], n[2]], target: Vec3 = [n[3], n[4], n[5]];
   const dist = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]);
   if (dist < 0.5) return null; // degenerate: camera inside its own target

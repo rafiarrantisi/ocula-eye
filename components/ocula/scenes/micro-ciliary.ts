@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+import * as E from '../../../lib/anatomy/eye';
+import { box, type SceneFactory } from '../engine/host';
+import { AnteriorModel, FLOW, FLOW_DARK, lift } from './anterior';
+import { cellMat } from '../engine/cells';
+import { at, merge, tube, type V3 } from '../engine/geometry';
+import type { LabelSpec } from '../engine/Stage';
+
+export const create: SceneFactory = async ctx => {
+  const m = new AnteriorModel({ globe: await ctx.texture('/fundus/retina-wide.webp'), state: { pupilR: 2 } }); m.focus(true); const mus = new THREE.Group(); m.body.add(mus); let step = 0;
+  function muscles() { for (const c of [...mus.children]) { mus.remove(c); (c as THREE.Mesh).geometry.dispose(); ((c as THREE.Mesh).material as THREE.Material).dispose(); } if (step !== 0) return; const ir = E.iris(m.state()), sp: THREE.BufferGeometry[] = [], dl: THREE.BufferGeometry[] = [], P = (u: number, v: number): E.Pt => { const a = at(ir.a, u), b = at(ir.b, u); return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; };
+    for (let k = 0; k < 9; k++) { const p = P(.03 + .018 * k, .56 + .16 * Math.sin(k * 1.9)); sp.push(tube(Array.from({ length: 50 }, (_, j) => { const t = Math.PI + Math.PI * j / 49; return [p[0], p[1] * Math.cos(t), p[1] * Math.sin(t) + .03] as V3; }), .038, 6, 90)); } for (let k = 0; k <= 62; k++) { const t = Math.PI + Math.PI * k / 62; dl.push(tube(Array.from({ length: 9 }, (_, j) => { const p = P(.20 + .74 * j / 8, .84); return [p[0], p[1] * Math.cos(t), p[1] * Math.sin(t) + .03] as V3; }), .02, 5, 16)); } const add = (g: THREE.BufferGeometry[], c: string, id: string) => { const x = new THREE.Mesh(merge(g), cellMat(c)); x.userData.id = id; x.castShadow = true; mus.add(x); }; add(sp, '#d2554a', 'sphincter'); add(dl, '#3f7fb8', 'dilator'); }
+  const reveal = () => { m.ps.iris.fade(step === 0 ? .42 : 1); m.ps.cornea.fade(step === 0 ? .35 : 1); };
+  return {
+    overlay: true, update(i, prev) { step = i.step; m.set({ pupilR: Number(i.params.pd) / 2, acc: Number(i.params.acc) / 8 }, { snap: !prev || ctx.reduced }); muscles(); reveal(); const c = ctx.theme() === 'dark' ? FLOW_DARK : FLOW; m.flowSpec = s => (i.step === 1 ? ([1, -1] as const).map(d => ({ points: lift(E.aqueousRoutes(s).behind, d), color: c.shared, rate: .8, count: 13, size: .04 })) : []); m.refreshFlow(); },
+    tick(dt) { const x = m.tick(dt); if (x) { muscles(); reveal(); ctx.relabel(); } return x; }, panes: () => ({ panes: [{ root: m.root }] }), bounds: () => box([-9, 4, -7], [9, 12.6, 1]),
+    fit: i => ({ points: (i.step === 0 ? [[10.2, 6.6, 0], [10.2, -6.6, 0], [6.8, 6.6, 0], [6.8, -6.6, 0]] : [[9.6, 6.4, 0], [9.6, 3.2, 0], [5.6, 8.6, 0], [6.2, 3.2, 0]]).map(p => { m.root.updateMatrixWorld(true); return m.body.localToWorld(new THREE.Vector3(...(p as V3))); }), dir: i.step === 0 ? [0, .75, 1] : [.22, -.20, 1], margin: .03, key: `s${Math.min(1, i.step)}` }),
+    labels(i) { const id = i.lang === 'id', s = m.state(), ir = E.iris(s), cb = E.ciliary(s), L = (k: string, a: string, b: string, x: number, r: number, sd: 1 | -1, p = 9, o: Partial<LabelSpec> = {}): LabelSpec => ({ id: k, text: id ? a : b, at: m.at(x, r, sd, .08), priority: p, side: sd > 0 ? 'left' : 'right', always: true, ...o }), mid = (u: number, v: number): [number, number] => { const a = at(ir.a, u), b = at(ir.b, u); return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; }; if (i.step === 0) return [L('sph', 'Sfingter pupil', 'Pupillary sphincter', ...mid(.10, .6), 1, 10, { sub: id ? 'mengecilkan pupil' : 'constricts the pupil' }), L('dil', 'Dilator pupil', 'Pupillary dilator', ...mid(.55, .86), -1, 10, { sub: id ? 'melebarkan pupil' : 'widens the pupil' }), L('str', 'Stroma iris', 'Iris stroma', ...mid(.42, .4), 1, 7), L('lens', 'Lensa', 'Lens', 7.2, 1.6, -1, 5)]; const c = cb.b[14], out = [L('proc', 'Prosesus siliaris', 'Ciliary processes', c[0] + .1, c[1] - .45, 1, 10), L('mus', 'Otot siliaris', 'Ciliary muscle', 7.75, 6.72, 1, 9), L('zon', 'Zonula', 'Zonules', 7.15, 5.0, 1, 8), L('iris', 'Iris', 'Iris', ...mid(.6, .5), 1, 7), L('plana', 'Pars plana', 'Pars plana', 6.3, 8.35, 1, 7)]; if (i.step === 1) out.push(L('aq', 'Aqueous dibentuk di epitelnya', 'Aqueous forms at its epithelium', c[0] + .5, c[1] - .75, 1, 9, { tone: 'flow' })); return out; },
+    overlayTick(dt) { m.flow?.step(dt); return step === 1; },
+  };
+};

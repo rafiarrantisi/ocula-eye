@@ -1,4 +1,5 @@
 'use client';
+import DocHeader from '@/components/ocula/DocHeader';
 import { useCallback, useEffect, useState } from 'react';
 
 interface Preview {
@@ -122,7 +123,7 @@ export default function CohortDetail({ cohortId }: { cohortId: string }) {
 
   return (
     <main className="lab-page">
-      <div className="lab-topbar"><span>ocula<span className="brand-period">.</span></span><nav><a href="/">Atlas</a><a href="/faculty">Fakultas</a><a href="/lab">Lab latihan</a></nav></div>
+      <DocHeader current="faculty" />
       <p className="lab-note"><a href="/faculty">← Fakultas</a></p>
       <p className="lab-eyebrow">KOHORT</p>
       <h1>{cohortId}</h1>

@@ -18,7 +18,7 @@ export const neuroTopic: EvidenceTopic = {
       ],
       scope: 'Rute serabut makro; organisasi makula dan sparing tidak dimodelkan.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'fibrePath: kuadran lapang pandang → retina terbalik → silang bila nasal → traktus/radiasio/korteks kontralateral; defek = kuadran yang jalurnya melewati lesi.',
-      code: [`${VP}#fibrePath`, 'components/teach/scenes/neuro.tsx#pathwayScene'], test: ['tests/neuro/visualPathway.test.ts'], review: 'source-checked',
+      code: [`${VP}#fibrePath`, 'lib/anatomy/pathway.ts#segmentStates'], test: ['tests/neuro/visualPathway.test.ts'], review: 'source-checked',
       corroborationGap: 'Satu bab; inversi optik citra (temporal → retina nasal) diturunkan dari optika, konsisten dengan C-VF-001.',
     },
     {

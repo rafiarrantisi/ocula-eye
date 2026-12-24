@@ -3,14 +3,14 @@
 // can never drift from the app. Approval fields stay EMPTY by design.
 // Usage: npx vite-node scripts/qa/review-sheet.ts [baseUrl]
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { allScenes } from '../../components/teach/scenes/index';
-import { lectures } from '../../components/teach/lectures';
+import { allScenes } from '../../content/scenes/index';
+import { lectures } from '../../content/lectures';
 import { evidenceRegistry } from '../../content/evidence/registry';
-import { structures } from '../../components/atlas/content';
-import { claimsForStructure, sourceById, toCsv } from '../../lib/domain/evidence/schema';
+import { STRUCTURES, STRUCTURE_IDS } from '../../content/structures';
+import { sourceById, toCsv } from '../../lib/domain/evidence/schema';
 
 const BASE = process.argv[2] ?? 'https://<domain-anda>';
-const OUT = 'docs/ocula/06';
+const OUT = 'docs/ocula/07';
 mkdirSync(OUT, { recursive: true });
 const claim = (id: string) => evidenceRegistry.claims.find(c => c.id === id);
 const srcList = (ids: string[]) => [...new Set(ids.flatMap(id => claim(id)?.refs.map(r => sourceById(evidenceRegistry, r.sourceId)?.title ?? r.sourceId) ?? []))].join('; ');
@@ -20,8 +20,8 @@ type Row = { scene: string; link: string; tujuan: string; relasi: string; sumber
 const rows: Row[] = [];
 
 // Atlas: one row per structure that has registry evidence.
-for (const s of structures) {
-  const cs = claimsForStructure(evidenceRegistry, s.id);
+for (const sid of STRUCTURE_IDS) {
+  const s = { id: sid, name: STRUCTURES[sid].name.id, description: STRUCTURES[sid].lead.id }, cs = STRUCTURES[sid].claims.map(x => claim(x)).filter(c => c !== undefined);
   if (!cs.length) continue;
   rows.push({
     scene: `Atlas 3D · ${s.name}`,
@@ -33,7 +33,7 @@ for (const s of structures) {
   });
 }
 // Teaching room: one row per step.
-for (const sc of allScenes) sc.steps.forEach((st, i) => {
+for (const sc of allScenes.filter(x => x.id !== 'atlas')) sc.steps.forEach((st, i) => {
   rows.push({
     scene: `${sc.title.id} · ${i + 1}. ${st.title.id}`,
     link: `${BASE}/ajar?scene=${sc.id}&step=${i}&drawer=source&v=1`,
@@ -51,13 +51,13 @@ const md = [
   '# Lembar review dokter spesialis mata (SpM)', '',
   `Dibuat otomatis dari scene dan registry bukti v${evidenceRegistry.version} oleh \`npx vite-node scripts/qa/review-sheet.ts\`. **Kolom temuan, keputusan, dan tanggal sengaja kosong**: belum ada review ahli. Pemeriksaan teknis dan pemeriksaan sumber oleh tim pengembang bukan validasi klinis.`, '',
   '## Cara mereview', '',
-  '1. Buka tautan pada kolom *link* (drawer **Sumber** ikut terbuka). Tekan **N** di ruang ajar untuk catatan dosen.',
+  '1. Buka tautan pada kolom *link* (panel **Referensi** ikut terbuka). Tekan **N** untuk catatan pengajar.',
   '2. Periksa relasi anatomis/mekanistik pada kolom *relasi_yang_diperiksa* terhadap gambar dan teks yang tampil.',
   '3. Baca kolom *batas*: penyederhanaan yang disengaja dan celah sumber. Tandai bila batas itu menyesatkan untuk pengajaran.',
   '4. Isi *temuan_dokter*, *keputusan* (setuju / setuju dengan perubahan / tolak), dan *tanggal* di `REVIEW_SpM.csv`.', '',
   '## Prioritas review',
   '- Pelajaran unggulan **Blok pupil** (6 langkah) dan kuliah **Jalur visual** (tabel lesi → defek).',
-  '- Tabel landmark atlas (`docs/ocula/02/LANDMARKS.md`) dan perubahan ketebalan kornea 0,535 mm.',
+  '- Ukuran geometri mata (klaim C-GEO-001 sampai C-GEO-006) dan arah otot ekstraokular.\n- Morfologi dan distribusi lesi retinopati diabetik per derajat (klaim C-DR-003).',
   '- Konvensi orientasi: lapang pandang dari sisi pasien, motilitas/pupil menghadap pasien, fundus OD tampilan pemeriksa.',
   '- Gambar patologi sintetis dan potongan geometris (bukan OCT).', '',
   `## Daftar scene (${rows.length} baris)`, '',
@@ -78,7 +78,7 @@ const AREAS: [string, string[]][] = [
 ];
 const cov = ['# Matriks cakupan pengajaran', '', '| Area paket | Scene | Manipulasi bermakna | Konsekuensi terlihat | Pertanyaan + reveal | Penjelasan bersumber |', '|---|---|---|---|---|---|'];
 for (const [area, ids] of AREAS) for (const id of ids) {
-  if (id === 'atlas') { cov.push(`| ${area} | Atlas 3D (32 struktur, 6 tampilan mikro) | Putar, potong bebas, isolasi, diseksi, exploded, biometri | Ya | Tur + cek pemahaman | ${new Set(structures.flatMap(s => claimsForStructure(evidenceRegistry, s.id).map(c => c.id))).size} klaim |`); continue; }
+  if (id === 'atlas') { cov.push(`| ${area} | Atlas 3D (32 struktur) | Putar, potong bebas, isolasi, diseksi, exploded, biometri | Ya | Tur + cek pemahaman | ${new Set(STRUCTURE_IDS.flatMap(x => STRUCTURES[x].claims.map(y => claim(y)!).map(c => c.id))).size} klaim |`); continue; }
   const sc = allScenes.find(s => s.id === id)!;
   const preds = sc.steps.filter(s => s.prediction).length;
   cov.push(`| ${area} | ${sc.title.id} | ${Object.keys(sc.params).length ? Object.keys(sc.params).join(', ') : 'langkah'} | Ya | ${preds ? `${preds} prediksi` : '— (catatan dosen)'} | ${new Set(sc.steps.flatMap(s => s.claims)).size} klaim |`);

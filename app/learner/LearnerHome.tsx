@@ -1,4 +1,5 @@
 'use client';
+import DocHeader from '@/components/ocula/DocHeader';
 import { useEffect, useState } from 'react';
 
 interface LearnerAssignment {
@@ -55,7 +56,7 @@ export default function LearnerHome({ demoMode }: { demoMode: boolean }) {
 
   return (
     <main className="lab-page">
-      <div className="lab-topbar"><span>ocula<span className="brand-period">.</span></span><nav><a href="/">Atlas</a><a href="/lab">Lab latihan</a></nav></div>
+      <DocHeader current="learner" />
       <p className="lab-eyebrow">OCULA · PESERTA</p>
       <h1>Penugasanku</h1>
       {demoMode && (

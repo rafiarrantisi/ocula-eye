@@ -1,0 +1,25 @@
+import * as THREE from 'three';
+import { motility, NINE_GAZES, type Gaze, type Palsy, type Side } from '../../../lib/domain/neuro/motility';
+import { box, Eased, type SceneFactory, type SceneInput } from '../engine/host';
+import type { V3 } from '../engine/geometry';
+import type { LabelSpec } from '../engine/Stage';
+import { faceEye, look, type FaceEye } from './faceEyes';
+
+// Nine positions of gaze as the examiner sees them: patient's right gaze is on the image left.
+const DX = 94, DY = 40, SEP = 22.5, name = (g: Gaze) => `${g.x},${g.y}`;
+export const create: SceneFactory = async (ctx) => {
+  const root = new THREE.Group(), lids = await ctx.mesh('lids'), mats = new Map<string, THREE.Material>(), cells: { g: Gaze; at: V3; R: FaceEye; L: FaceEye; group: THREE.Group; e: Eased<Record<string, number>> }[] = [];
+  for (const g of NINE_GAZES) { const group = new THREE.Group(), at: V3 = [-g.x * DX, g.y * DY, 0]; group.position.set(...at); const R = faceEye('R', { lids, mats, irisSeg: 56, hair: true }), L = faceEye('L', { lids, mats, irisSeg: 56, hair: true }); R.root.position.x = -SEP; L.root.position.x = SEP; group.add(R.root, L.root); group.traverse(o => { if (o.userData.id !== undefined) o.userData.id = `gaze:${name(g)}`; }); root.add(group); cells.push({ g, at, R, L, group, e: new Eased({ rx: 0, ry: 0, lx: 0, ly: 0, tilt: 0, rp: 1.7, lp: 1.7 }, 6) }); }
+  const ring = new THREE.Mesh(new THREE.ShapeGeometry(rounded(90, 36, 14)), new THREE.MeshBasicMaterial({ color: '#0b8a92', transparent: true, opacity: .16, toneMapped: false, depthWrite: false })); ring.position.z = -14; ring.userData.id = ''; ring.userData.soft = true; ring.renderOrder = -5; root.add(ring);
+  const apply = (snap = false) => { for (const c of cells) { const v = c.e.v; look(c.R, 'R', v.rx, v.ry); look(c.L, 'L', v.lx, v.ly); c.group.rotation.z = v.tilt; c.R.setPupil(v.rp, snap ? .5 : .34); c.L.setPupil(v.lp, snap ? .5 : .34); } };
+  const solve = (i: SceneInput) => { const palsy = String(i.params.palsy) as Palsy, side = String(i.params.side) as Side, tilt = String(i.params.tilt) as 'none' | Side; for (const c of cells) { const s = motility({ palsy, side, gaze: c.g, headTilt: palsy === 'cn4' ? tilt : 'none', pupilInvolved: Boolean(i.params.pupil) }), k = 27, m = 21; c.e.set({ rx: s.R.x * k, ry: s.R.y * m, lx: s.L.x * k, ly: s.L.y * m, rp: s.R.pupilDilated ? 3.3 : 1.7, lp: s.L.pupilDilated ? 3.3 : 1.7, tilt: palsy === 'cn4' && tilt !== 'none' ? (tilt === 'R' ? 1 : -1) * .20 : 0 }); for (const [e, p] of [[c.R, s.R.ptosis], [c.L, s.L.ptosis]] as const) { e.upper!.visible = !p; e.ptosis!.visible = p; } } };
+  return {
+    overlay: true, update(i, prev) { solve(i); if (!prev || ctx.reduced) { for (const c of cells) c.e.set({}, true); apply(true); } const sel = i.selected?.startsWith('gaze:') ? i.selected.slice(5) : String(i.params.gaze), c = cells.find(x => name(x.g) === sel) ?? cells[4]; ring.position.x = c.at[0]; ring.position.y = c.at[1]; },
+    panes: () => ({ panes: [{ root }] }), bounds: () => box([-175, -75, -16], [175, 75, 18]), fit: () => ({ points: [[-134, 53, 0], [134, 53, 0], [-134, -54, 0], [134, -54, 0]].map(p => new THREE.Vector3(...(p as V3))), dir: [0, 0, 1], margin: 0, key: 'nine' }),
+    tick(dt) { let m = false; for (const c of cells) if (c.e.step(dt)) m = true; if (m) apply(); return m; },
+    labels(i) { const id = i.lang === 'id', L = (k: string, a: string, b: string, at: V3, side: 'left' | 'right', extra: Partial<LabelSpec> = {}): LabelSpec => ({ id: k, text: id ? a : b, at, priority: 8, side, always: true, ...extra }), out = [L('right', 'Melirik ke kanan pasien', 'Patient looks right', [-DX - 38, 0, 6], 'left'), L('left', 'Melirik ke kiri pasien', 'Patient looks left', [DX + 38, 0, 6], 'right'), L('od', 'Mata kanan pasien', 'Patient’s right eye', [-DX - 30, DY + 2, 12], 'left', { sub: 'OD', priority: 7 }), L('os', 'Mata kiri pasien', 'Patient’s left eye', [DX + 30, DY + 2, 12], 'right', { sub: 'OS', priority: 7 })];
+      const p = String(i.params.palsy), s = i.params.side === 'R' ? 1 : -1; if (p !== 'none' && i.revealed) { const T: Record<string, [string, string, V3]> = { cn6: ['Abduksi terbatas', 'Limited abduction', [-s * DX - s * SEP, 0, 12]], cn3: ['Ptosis, mata ke bawah dan keluar', 'Ptosis, eye down and out', [-s * (DX + SEP), -DY, 12]], cn4: ['Hipertropia bertambah saat adduksi', 'Hypertropia increases in adduction', [s * DX - s * SEP, -DY, 12]] }; const [a, b, at] = T[p]; out.push(L('sign', a, b, at, at[0] < 0 ? 'left' : 'right', { tone: 'lesion', priority: 11 })); } return out; },
+    dispose() { mats.forEach(m => m.dispose()); },
+  };
+};
+function rounded(w: number, h: number, r: number) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }

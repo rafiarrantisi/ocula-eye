@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allScenes } from '../../components/teach/scenes/index.ts';
-import { lectures } from '../../components/teach/lectures.ts';
+import { allScenes } from '../../content/scenes/index.ts';
+import { lectures } from '../../content/lectures.ts';
 import { evidenceRegistry } from '../../content/evidence/registry.ts';
 import { parseTeachUrl, serializeTeachUrl, defaultState, coerceParam } from '../../lib/domain/teach/sceneState.ts';
 import { evaluateAqueous } from '../../lib/domain/simulation/aqueous.ts';
@@ -41,7 +41,7 @@ describe('every teaching scene is complete, sourced and bilingual', () => {
       it('restores every step from a shared URL in a fresh session', () => {
         const shape = shapes.find(s => s.id === scene.id)!;
         scene.steps.forEach((step, i) => {
-          const state = { ...defaultState(shape, i), labels: i % 2 === 0, lang: (i % 2 ? 'en' : 'id') as 'id' | 'en' };
+          const state = { ...defaultState(shape, i), labels: (['main', 'all', 'sel', 'off'] as const)[i % 4], selected: i % 2 ? 'iris' : null, view: i % 3 ? { position: [12.5, -3, 90] as [number, number, number], target: [0, 1, 2] as [number, number, number] } : null, lang: (i % 2 ? 'en' : 'id') as 'id' | 'en' };
           expect(parseTeachUrl(serializeTeachUrl(state, shape), shapes).state).toEqual(state);
           // A hand-typed link with only the step applies that step's preset.
           expect(parseTeachUrl(`?scene=${scene.id}&step=${i}&v=1`, shapes).state.params).toEqual({ ...defaultState(shape).params, ...(step.set ?? {}) });
@@ -88,6 +88,26 @@ describe('lectures', () => {
       const s = allScenes.find(x => x.id === it.scene);
       expect(s, `${l.id}: ${it.scene}`).toBeDefined();
       expect(it.step).toBeLessThan(s!.steps.length);
+    }
+  });
+});
+
+describe('unified app contract', () => {
+  it('old links keep working: labels=0 hides labels, unknown label codes fall back', () => {
+    expect(parseTeachUrl('?scene=optics&labels=0&v=1', shapes).state.labels).toBe('off');
+    expect(parseTeachUrl('?scene=optics&labels=9&v=1', shapes).state.labels).toBe('main');
+  });
+  it('no user-facing text leaks internal claim ids or engineering terms', () => {
+    const text = JSON.stringify(allScenes, (k, v) => (k === 'claims' ? undefined : v));
+    expect(text).not.toMatch(/C-[A-Z]+-\d{3}|registry|px\/mm|fidelity|releaseId/i);
+  });
+  it('every declarative control points at a declared parameter with matching options', () => {
+    for (const s of allScenes) for (const c of s.controls ?? []) {
+      if (c.kind === 'action') continue;
+      const spec = s.params[c.param]; expect(spec, `${s.id}.${c.param}`).toBeDefined();
+      if (c.kind === 'range') expect(spec.kind).toBe('number');
+      if (c.kind === 'toggle') expect(spec.kind).toBe('bool');
+      if (c.kind === 'segment' || c.kind === 'select') for (const o of c.options) expect(coerceParam(spec, String(o.value)), `${s.id}.${c.param}=${o.value}`).toEqual(o.value);
     }
   });
 });

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import "@/components/atlas/atlas.css";
 
 export const metadata: Metadata = {
-  title: "Ocula — Atlas Oftalmologi Interaktif",
-  description: "Jelajahi anatomi mata dalam 3D. Pelajari dinamika aqueous humor dan patogenesis katarak melalui model interaktif.",
+  title: "Ocula",
+  description: "Atlas dan ruang ajar oftalmologi interaktif: anatomi, fisiologi, patologi, dan neuro-oftalmologi dalam tiga dimensi.",
   other: {
     "codex-preview": "development",
   },
@@ -21,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased" style={{ margin: 0 }}>{children}</body>
     </html>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import DocHeader from '@/components/ocula/DocHeader';
 import { useCallback, useEffect, useState } from 'react';
 
 interface Overview {
@@ -75,7 +76,7 @@ export default function FacultyHome({ demoMode }: { demoMode: boolean }) {
 
   return (
     <main className="lab-page">
-      <div className="lab-topbar"><span>ocula<span className="brand-period">.</span></span><nav><a href="/">Atlas</a><a href="/lab">Lab latihan</a></nav></div>
+      <DocHeader current="faculty" />
       <p className="lab-eyebrow">OCULA · FAKULTAS</p>
       <h1>Kohort & penugasan</h1>
       {demoMode && (

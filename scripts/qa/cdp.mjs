@@ -21,7 +21,7 @@ export async function launch({ width = 1366, height = 768, extraArgs = [] } = {}
   if (!exe) throw new Error('No Chrome/Edge found; set OCULA_CHROME');
   const profile = mkdtempSync(join(tmpdir(), 'ocula-qa-'));
   const port = 9300 + Math.floor(Math.random() * 500);
-  const proc = spawn(exe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', `--window-size=${width},${height}`, ...extraArgs, 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(exe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', ...(process.env.OCULA_SWIFTSHADER ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist']), `--window-size=${width},${height}`, ...extraArgs, 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 60 && !target; i++) {
     await sleep(250);

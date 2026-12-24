@@ -5,7 +5,7 @@ import {
   evaluateAqueous,
   validateAqueousInput,
 } from '../../lib/domain/simulation/aqueous.ts';
-import { AQUEOUS_BASELINE, AQUEOUS_PRESETS, evaluateAqueousSnapshot, sceneFlowSpeeds } from '../../components/atlas/simulationAdapter.ts';
+import { AQUEOUS_BASELINE, AQUEOUS_PRESETS, evaluateAqueousSnapshot, sceneFlowSpeeds } from '../../lib/domain/simulation/aqueousPresets.ts';
 
 const TOL = 1e-6;
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(TOL);

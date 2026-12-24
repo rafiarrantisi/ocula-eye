@@ -2,7 +2,7 @@ import type { EvidenceTopic } from '../../../lib/domain/evidence/schema.ts';
 import { S } from '../sources.ts';
 
 // Gross anatomy and orbit (GOAL 02). Measured items are checked against the
-// built geometry by scripts/validate-landmarks.mjs.
+// built geometry by tests/anatomy/eye.test.ts.
 export const anatomyTopic: EvidenceTopic = {
   id: 'anatomy',
   sources: [S.eye, S.accommodation, S.eom, S.cn3, S.cn4palsy, S.cn6palsy],
@@ -13,7 +13,7 @@ export const anatomyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › Anatomy and Function of the Eyeball', quote: 'The adult eyeball measures about 2.5 centimeters in diameter and only one-sixth of the eyeball is exposed' }],
       scope: 'Ukuran kasar dewasa; bukan biometri populasi.', uncertainty: 'moderate', representation: 'representative',
       designImplication: 'Sklera model berjari-jari 1 unit (12 mm), diameter 24 mm; panjang aksial default 24 mm. Validator menerima 22–26 mm.',
-      code: ['components/atlas/geometry.ts#sclera'], test: ['scripts/validate-landmarks.mjs#globe-diameter'], review: 'source-checked',
+      code: ['lib/anatomy/eye.ts#sclera'], test: ['tests/anatomy/eye.test.ts'], review: 'source-checked',
       corroborationGap: 'Hanya ukuran kasar; sumber biometri (mis. data IOLMaster populasi Asia) belum dibaca.',
     },
     {
@@ -22,7 +22,7 @@ export const anatomyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › Anatomy and Function of the Eyeball', quote: 'the wall of the eyeball is composed of three layers: the fibrous tunic, the vascular tunic, and the retina' }],
       scope: 'Organisasi makro dinding globe.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Sklera, koroid, dan retina dibangun sebagai cangkang bersarang (r 1,000 > 0,968 > 0,941); ketebalan diperbesar dan dinyatakan skematik.',
-      code: ['components/atlas/geometry.ts#sclera', 'components/atlas/geometry.ts#choroid', 'components/atlas/geometry.ts#retina'], test: ['scripts/validate-landmarks.mjs#coat-order'], review: 'source-checked',
+      code: ['lib/anatomy/eye.ts#sclera', 'lib/anatomy/eye.ts#choroid', 'lib/anatomy/eye.ts#retina'], test: ['tests/anatomy/eye.test.ts'], review: 'source-checked',
       corroborationGap: 'Relasi dasar; sumber histologi kedua belum dibaca.',
     },
     {
@@ -31,7 +31,7 @@ export const anatomyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › Functions of the Accessory Structures', quote: 'The conjunctiva is a thin, protective mucous that covers the sclera of the eye. It does not cover the cornea' }],
       scope: 'Konjungtiva bulbar pada mata normal.', uncertainty: 'low', representation: 'representative',
       designImplication: 'Profil konjungtiva dimulai di limbus (r ≥ 0,529 unit) dan tidak boleh masuk ke jendela kornea.',
-      code: ['components/atlas/orbitGeometry.ts#conjunctiva'], test: ['scripts/validate-landmarks.mjs#conjunctiva-spares-cornea'], review: 'source-checked',
+      code: ['components/ocula/scenes/atlas.ts#conjunctiva'], test: ['tests/anatomy/eye.test.ts'], review: 'source-checked',
       corroborationGap: 'Sumber kedua belum dibaca.',
     },
     {
@@ -43,7 +43,7 @@ export const anatomyTopic: EvidenceTopic = {
       ],
       scope: 'Posisi dan suspensi lensa; teori Helmholtz sebagai model utama.', uncertainty: 'low', representation: 'representative',
       designImplication: 'Kutub anterior lensa harus di posterior bidang iris; zonula menghubungkan ekuator lensa ke prosesus siliaris.',
-      code: ['components/atlas/geometry.ts#lens', 'components/atlas/geometry.ts#zonules'], test: ['scripts/validate-eye.mjs', 'scripts/validate-landmarks.mjs#lens-behind-iris'], review: 'source-checked',
+      code: ['lib/anatomy/eye.ts#lens', 'components/ocula/engine/parts.ts#buildZonules'], test: ['tests/anatomy/eye.test.ts', 'tests/anatomy/eye.test.ts'], review: 'source-checked',
     },
     {
       id: 'C-RETINA-001', scene: 'atlas/globe', structure: 'retina',
@@ -51,7 +51,7 @@ export const anatomyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › retina paragraph', quote: 'the optic disk, also called the blind spot because it contains no rod or cone cells' }],
       scope: 'Topografi retina posterior.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Diskus optik ditempatkan nasal terhadap makula (anchor optic z < 0 pada mata kanan, cermin pada mata kiri).',
-      code: ['components/atlas/geometry.ts#optic:[-1.30'], test: ['scripts/validate-landmarks.mjs#disc-nasal'], review: 'source-checked',
+      code: ['lib/anatomy/eye.ts#DISC3'], test: ['tests/anatomy/eye.test.ts'], review: 'source-checked',
       corroborationGap: 'Letak nasal diskus belum dikutip dari sumber kedua; konsisten dengan bintik buta 10–20° temporal pada lapang pandang (C-VF-001).',
     },
     {
@@ -60,7 +60,7 @@ export const anatomyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.eom.id, locator: 'Muscles, paragraph 1', quote: 'the medial rectus inserts at 5.5 mm from the limbus, the inferior rectus inserts at 6.5 mm' }],
       scope: 'Nilai rata-rata anatomi dewasa.', uncertainty: 'moderate', representation: 'measured',
       designImplication: 'Titik insersi model diukur sebagai busur pada sklera dari limbus; toleransi ±0,5 mm dan urutan MR < IR < LR < SR wajib.',
-      code: ['components/atlas/orbitGeometry.ts#recti'], test: ['scripts/validate-landmarks.mjs#rectus-insertions'], review: 'source-checked',
+      code: ['lib/anatomy/orbit.ts#INSERTION_MM'], test: ['tests/anatomy/eye.test.ts'], review: 'source-checked',
       corroborationGap: 'Nilai klasik; sumber morfometri primer belum dibaca.',
     },
     {
@@ -72,7 +72,7 @@ export const anatomyTopic: EvidenceTopic = {
       ],
       scope: 'Persarafan otot ekstraokular. Konflik sumber: NBK482428 bagian Muscles menukar CN IV/VI; diputuskan dengan NBK519565 dan NBK482177.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Teks inspector otot memakai persarafan ini; bab NBK482428 tidak dipakai untuk persarafan otot.',
-      code: ['components/atlas/orbitContent.ts'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
+      code: ['content/structures.ts'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
     },
     {
       id: 'C-EOM-003', scene: 'neuro/motility', structure: 'rectus-superior',
@@ -84,7 +84,7 @@ export const anatomyTopic: EvidenceTopic = {
       ],
       scope: 'Aksi utama sederhana; aksi sekunder rektus vertikal dan peran pulley tidak dimodelkan.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Tabel aksi di modul motilitas (Tahap 05) dan uji sembilan arah pandang memakai pemetaan ini.',
-      code: ['components/atlas/orbitContent.ts', 'lib/domain/neuro/motility.ts#temporalSign'], test: ['tests/evidence/anatomy.test.ts', 'tests/neuro/motility.test.ts'], review: 'source-checked',
+      code: ['content/structures.ts', 'lib/domain/neuro/motility.ts#temporalSign'], test: ['tests/evidence/anatomy.test.ts', 'tests/neuro/motility.test.ts'], review: 'source-checked',
     },
     {
       id: 'C-ORBIT-001', scene: 'atlas/orbit', structure: 'nasolacrimal',
@@ -92,7 +92,7 @@ export const anatomyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › lacrimal apparatus paragraph', quote: 'The two lacrimal canals lead to the lacrimal sac and then into the nasolacrimal duct' }],
       scope: 'Urutan drainase lakrimal.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Struktur lakrimal dimodelkan berurutan puncta → kanalikuli → sakus → duktus; kaliber ditonjolkan.',
-      code: ['components/atlas/orbitGeometry.ts#lacrimal'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
+      code: ['lib/anatomy/orbit.ts#LACRIMAL'], test: ['tests/evidence/anatomy.test.ts'], review: 'source-checked',
       corroborationGap: 'Sumber kedua belum dibaca.',
     },
   ],

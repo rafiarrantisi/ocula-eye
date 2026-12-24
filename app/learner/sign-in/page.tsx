@@ -1,10 +1,11 @@
+import DocHeader from '@/components/ocula/DocHeader';
 import '../../lab/lab.css';
 
 export default function LearnerSignInPage() {
   const demo = process.env.LAB_DEMO_STORE === '1';
   return (
     <main className="lab-page">
-      <div className="lab-topbar"><span>ocula<span className="brand-period">.</span></span><nav><a href="/">Atlas</a><a href="/lab">Lab latihan</a></nav></div>
+      <DocHeader current="learner" />
       <p className="lab-eyebrow">OCULA · MASUK PESERTA</p>
       <h1>Masuk</h1>
       {demo ? (

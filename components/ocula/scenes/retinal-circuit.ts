@@ -1,0 +1,28 @@
+import * as THREE from 'three';
+import { box, type SceneFactory, type SceneInput } from '../engine/host';
+import { setFade, type Tissue } from '../engine/materials';
+import { arbor, bipolar, CELL, cellMat, ganglion, lateral, photoreceptor, Pulses } from '../engine/cells';
+import { ellipsoid, type V3 } from '../engine/geometry';
+import type { LabelSpec } from '../engine/Stage';
+
+// Inner retina on top. Light enters from the vitreous and crosses every layer first.
+const Y = { elm: -8, onl: 6, opl: 17, inl: 30, ipl: 50, gcl: 65, nfl: 73 };
+export const create: SceneFactory = async ctx => {
+  const root = new THREE.Group(), mats: Record<string, Tissue> = {}, add = (k: string, g: THREE.BufferGeometry, color: string) => { const m = (mats[k] ??= cellMat(color)), x = new THREE.Mesh(g, m); x.userData.id = k; x.castShadow = x.receiveShadow = true; root.add(x); return x; };
+  const cones: V3[] = [[-33, 0, 0], [-15, 0, 3], [3, 0, -2]], rods: V3[] = [[-43, 0, -6], [-24, 0, -7], [-6, 0, -8], [15, 0, -6], [22, 0, 4], [30, 0, -4], [38, 0, 5], [45, 0, -3]];
+  for (const [k, ps] of [['cone', cones], ['rod', rods]] as const) ps.forEach((p, i) => { const g = photoreceptor(k, Y.onl - Y.elm + (i % 3) * 3 - 2, Y.opl - Y.elm - (k === 'rod' ? 2.5 : 1)); for (const q of [g.os, g.body]) q.translate(p[0], Y.elm, p[2]); add(k, g.os, k === 'cone' ? CELL.cone : CELL.rod); add(k, g.body, k === 'cone' ? CELL.cone : CELL.rod); });
+  add('horizontal', lateral(-22, 5, 24, Y.opl + 1.2, 17, 4), CELL.horizontal); add('horizontal', lateral(13, 6, 24.5, Y.opl + 1.4, 16, 9), CELL.horizontal);
+  add('bipolar-on', bipolar(-33, 1, { dend: Y.opl, soma: Y.inl + 1, axon: Y.ipl + 6 }, 11), CELL.bipolar); add('bipolar-off', bipolar(-15, 2, { dend: Y.opl, soma: Y.inl + 3, axon: Y.ipl - 3 }, 21), CELL.bipolarOff); add('bipolar-on', bipolar(3, 0, { dend: Y.opl, soma: Y.inl, axon: Y.ipl + 6 }, 31), CELL.bipolar); add('rod-bipolar', bipolar(31, 1, { dend: Y.opl, soma: Y.inl + 2, axon: Y.ipl + 7 }, 41, 8), '#7fb06a');
+  add('amacrine', lateral(-24, 3, 41, Y.ipl, 15, 14), CELL.amacrine); add('amacrine', lateral(17, 4, 41.5, Y.ipl + 2, 17, 19), CELL.amacrine);
+  add('ganglion-on', ganglion(-27, 1, { soma: Y.gcl, dend: Y.ipl + 4, axon: Y.nfl }, 54, 51), CELL.ganglion); add('ganglion-off', ganglion(-6, 2, { soma: Y.gcl - 1, dend: Y.ipl - 4, axon: Y.nfl + 1.6 }, 54, 57), '#6a5fb0'); add('ganglion-on', ganglion(26, 0, { soma: Y.gcl, dend: Y.ipl + 5, axon: Y.nfl - 1.6 }, 54, 63), CELL.ganglion);
+  void arbor; void ellipsoid;
+  const V = (x: number, b: number, a: number, g: number): V3[] => [[x, Y.onl, 3], [x, Y.opl, 3], [b, Y.inl, 4], [b, a, 4], [g, Y.gcl, 5], [g + 9, Y.nfl, 4], [54, Y.nfl, 4]], vertical = new Pulses([V(-33, -33, Y.ipl + 5, -27), V(-15, -15, Y.ipl - 3, -6), V(3, 3, Y.ipl + 6, -27), V(31, 31, Y.ipl + 6, 26)], 7, .95, '#e58a00', .16), lat = new Pulses([[[-38, Y.opl + 1, 8], [-22, 23, 8], [-6, Y.opl + 1, 8]], [[28, Y.opl + 1, 9], [13, 23, 9], [-2, Y.opl + 1, 9]], [[-37, Y.ipl, 6], [-24, 40, 7], [-11, Y.ipl, 6]], [[32, Y.ipl + 2, 7], [17, 41, 7], [2, Y.ipl + 2, 7]]], 5, .85, '#c2374f', .25), light = new Pulses([-34, -20, -5, 10, 26, 40].map(x => [[x, 98, -14], [x, 60, -14], [x, -30, -14]] as V3[]), 6, .7, '#f0b400', .22); root.add(vertical.mesh, lat.mesh, light.mesh);
+  const on = (i: SceneInput, k: string) => (i.step === 0 ? !['horizontal', 'amacrine'].includes(k) : i.step === 1 ? true : ['cone', 'rod', 'bipolar-on', 'bipolar-off', 'rod-bipolar', 'ganglion-on', 'ganglion-off'].includes(k));
+  return {
+    overlay: true, update(i) { for (const k in mats) setFade(mats[k], on(i, k) ? 1 : .10); lat.mesh.visible = i.step === 1; void ctx; }, panes: () => ({ panes: [{ root }] }), bounds: () => box([-52, -42, -14], [56, 78, 16]), fit: () => ({ points: [[-50, 82, 0], [54, 82, 0], [-50, -39, 0], [54, -39, 0]].map(p => new THREE.Vector3(...(p as V3))), dir: [.18, .10, 1], margin: .02, key: 'circuit' }),
+    labels(i) { const id = i.lang === 'id', q = i.step === 2 && !i.revealed, L = (k: string, a: string, b: string, at: V3, p: number, side: 'left' | 'right', o: Partial<LabelSpec> = {}): LabelSpec => ({ id: k, text: id ? a : b, at, priority: p, side, always: true, ...o }), out = [L('light', 'Cahaya datang dari vitreus', 'Light enters from the vitreous', [-34, 80, -14], 7, 'left', { tone: 'flow' }), L('ganglion-on', 'Sel ganglion', 'Ganglion cell', [-30, Y.gcl, 4], 9, 'left'), L('axon', 'Akson ke saraf optik', 'Axons to the optic nerve', [50, Y.nfl, 1], 7, 'right'), L('cone', 'Sel kerucut', 'Cone', [-34.5, -18, 2], 9, 'left'), L('rod', 'Sel batang', 'Rod', [39, -24, 6], 9, 'right')];
+      if (i.step === 0) out.push(L('bipolar-on', 'Sel bipolar', 'Bipolar cell', [-34.5, Y.inl + 1, 3], 9, 'left')); if (i.step === 1) out.push(L('horizontal', 'Sel horizontal: umpan balik di lapisan pleksiform luar', 'Horizontal cell: feedback in the outer plexiform layer', [-23, 24, 8], 10, 'left'), L('amacrine', 'Sel amakrin: penghambatan di lapisan pleksiform dalam', 'Amacrine cell: inhibition in the inner plexiform layer', [18, 41.5, 7], 10, 'right'));
+      if (i.step === 2) out.push(L('bipolar-on', 'Bipolar ON kerucut', 'Cone ON bipolar', [-34.5, Y.inl + 1, 3], 9, 'left'), L('bipolar-off', 'Bipolar OFF kerucut', 'Cone OFF bipolar', [-16.5, Y.inl + 3, 4], 9, 'left'), L('rod-bipolar', q ? 'Bipolar batang: ?' : 'Bipolar batang: hanya ON', q ? 'Rod bipolar: ?' : 'Rod bipolar: ON only', [33, Y.inl + 2, 3], 10, 'right', { tone: q ? undefined : 'flow' })); return out; },
+    overlayTick(dt) { vertical.step(dt); light.step(dt); if (lat.mesh.visible) lat.step(dt); return true; },
+  };
+};

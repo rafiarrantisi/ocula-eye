@@ -70,7 +70,7 @@ export const opticsTopic: EvidenceTopic = {
       ],
       scope: 'Prinsip koreksi; bukan resep pasien.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Tombol "Koreksi penuh" memakai resep model di bidang kacamata 12 mm, dibulatkan 0,25 D hanya untuk tampilan.',
-      code: ['components/teach/scenes/optics.tsx'], test, review: 'source-checked',
+      code: ['content/scenes/optics.ts'], test, review: 'source-checked',
     },
     {
       id: 'C-OPT-007', scene: 'teach/optics', structure: 'scene:optics',
@@ -78,7 +78,7 @@ export const opticsTopic: EvidenceTopic = {
       refs: [{ sourceId: S.accommodation.id, locator: 'Introduction; Mechanism; Clinical Significance', quote: 'convergence of both eyes, contraction of the ciliary muscle resulting in a change in lens shape (accommodation), and pupillary constriction' }],
       scope: 'Mekanisme kualitatif; amplitudo per usia tidak dimodelkan.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Slider akomodasi menambah daya; penebalan lensa di gambar hanya isyarat ilustratif.',
-      code: ['components/teach/scenes/optics.tsx', 'lib/domain/optics/eyeModel.ts#accommodationD'], test, review: 'source-checked',
+      code: ['content/scenes/optics.ts', 'lib/domain/optics/eyeModel.ts#accommodationD'], test, review: 'source-checked',
       corroborationGap: 'Satu sumber untuk mekanisme; teori Schachar disebut sumber sebagai alternatif.',
     },
   ],

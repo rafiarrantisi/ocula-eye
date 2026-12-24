@@ -13,7 +13,7 @@ export const physiologyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.tear.id, locator: 'Fundamentals', quote: 'classically divided into three distinct layers – inner mucin, middle aqueous, and outer lipid layer' }],
       scope: 'Struktur film air mata normal.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Tiga pita berwarna dengan ketebalan tidak berskala; label "50–100 nm" hanya untuk lipid.',
-      code: ['components/teach/scenes/physiology.tsx#tearScene'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/tear-film.ts#layers'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'TFOS DEWS II tear film report belum dibaca.',
     },
     {
@@ -25,7 +25,7 @@ export const physiologyTopic: EvidenceTopic = {
       ],
       scope: 'Arah efek kualitatif; laju penguapan tidak dikuantifikasi.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Mode "lipid kurang" hanya mempercepat penipisan animasi dan menambah panah penguapan; tanpa angka waktu.',
-      code: ['components/teach/scenes/physiology.tsx#deficient'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/tear-film.ts#deficient'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'Satu sumber; disfungsi kelenjar Meibom belum dirujuk.',
     },
     {
@@ -61,7 +61,7 @@ export const physiologyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.purvesPhototransduction.id, locator: 'Phototransduction, paragraph on Figure 11.5', quote: 'shining light on a photoreceptor, either a rod or a cone, leads to membrane hyperpolarization rather than depolarization' }],
       scope: 'Sel batang/kerucut vertebrata.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Indikator potensial menampilkan "≈ −40 mV" di gelap dan "lebih negatif" saat terang, tanpa angka terang.',
-      code: ['components/teach/scenes/physiology.tsx#photoScene'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/phototransduction.ts#dark-current'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'Buku teks klasik; sumber kedua belum dibaca.',
     },
     {
@@ -70,7 +70,7 @@ export const physiologyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.purvesPhototransduction.id, locator: 'Phototransduction, paragraph on Figure 11.7', quote: 'the activation of an intracellular messenger called transducin, which activates a phosphodiesterase that hydrolyzes cGMP' }],
       scope: 'Kaskade aktivasi; pemulihan (arrestin, recoverin) tidak dimodelkan.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Langkah 2–4 menampilkan urutan ini; bilah cGMP turun hanya setelah langkah PDE.',
-      code: ['components/teach/scenes/physiology.tsx#cascade'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/phototransduction.ts#cascade'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'Satu buku teks.',
     },
     {
@@ -82,7 +82,7 @@ export const physiologyTopic: EvidenceTopic = {
       ],
       scope: 'Arah perubahan pelepasan transmiter.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Jumlah titik glutamat di sinaps berkurang pada langkah 5.',
-      code: ['components/teach/scenes/physiology.tsx#less-glutamate'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/phototransduction.ts#less-glutamate'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
     },
     {
       id: 'C-RC-001', scene: 'teach/retinal-circuit', structure: 'scene:retinal-circuit',
@@ -90,7 +90,7 @@ export const physiologyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.retina.id, locator: 'Structure and Function › Bipolar cells', quote: 'bipolar cells receive glutamatergic inputs from rods and cones and GABAergic inputs from horizontal cells' }],
       scope: 'Sirkuit dasar; subtipe sel tidak dirinci.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Dua pita lateral (horizontal di OPL, amakrin di IPL) di atas tiga kolom vertikal.',
-      code: ['components/teach/scenes/physiology.tsx#circuitScene'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/retinal-circuit.ts#vertical'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'Webvision belum dibaca sebagai sumber kedua.',
     },
     {
@@ -99,7 +99,7 @@ export const physiologyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.retina.id, locator: 'Structure and Function › Bipolar cells', quote: 'Cone bipolar cells include both ON and OFF types, whereas rod bipolar cells consist exclusively of ON types' }],
       scope: 'Klasifikasi fungsional bipolar.', uncertainty: 'low', representation: 'qualitative',
       designImplication: 'Langkah ON/OFF mewarnai bipolar; jawaban prediksi menyebut sumber.',
-      code: ['components/teach/scenes/physiology.tsx#on-off'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/retinal-circuit.ts#on-off'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'Satu sumber.',
     },
     {
@@ -108,7 +108,7 @@ export const physiologyTopic: EvidenceTopic = {
       refs: [{ sourceId: S.aqueous.id, locator: 'Function', quote: 'formed by epithelial cells of the ciliary body at a rate of 2 to 3 microliters/minute' }],
       scope: 'Rentang produksi fisiologis.', uncertainty: 'low', representation: 'measured',
       designImplication: 'Default F = 2,5 µL/menit; slider dibatasi 0,5–4.',
-      code: ['components/teach/scenes/physiology.tsx#aqueousScene'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/aqueous-balance.ts#route'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
       corroborationGap: 'Goel 2010 juga membahas produksi tetapi tidak dibaca ulang.',
     },
     {
@@ -120,7 +120,7 @@ export const physiologyTopic: EvidenceTopic = {
       ],
       scope: 'Jalur keluar; fraksi tepat bervariasi dan tidak ditetapkan.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Panah konvensional lebih tebal dari uveosklera pada default; tebal ∝ aliran model.',
-      code: ['components/teach/scenes/physiology.tsx#aqueousScene', 'components/atlas/geometry.ts#trabecular'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
+      code: ['content/scenes/aqueous-balance.ts#route', 'lib/anatomy/eye.ts#meshwork'], test: ['tests/teach/scenes.test.ts'], review: 'source-checked',
     },
     {
       id: 'C-AQ-003', scene: 'teach/aqueous-balance', structure: 'scene:aqueous-balance',
