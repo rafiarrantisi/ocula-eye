@@ -19,17 +19,18 @@
     "db:migrate": "node scripts/db/migrate.mjs",
     "pilot:validate": "node scripts/pilot/validate.mjs",
     "evidence:validate": "node scripts/evidence/validate.mjs",
-    "evidence:export": "node scripts/evidence/validate.mjs --write docs/ocula/06",
+    "evidence:export": "node scripts/evidence/validate.mjs --write docs/ocula/07",
     "validate:landmarks": "vitest run tests/anatomy",
     "serve:static": "node scripts/qa/static-server.mjs 4173",
     "qa:review-sheet": "vite-node --config vitest.config.ts scripts/qa/review-sheet.ts",
     "assets:build": "python scripts/assets/build.py",
-    "qa:visual": "node scripts/qa/visual.mjs"
+    "assets:posters": "node scripts/assets/posters.mjs",
+    "qa:visual": "node scripts/qa/visual.mjs",
+    "qa:teaching": "node scripts/qa/teaching.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@hookform/resolvers": "^5.7.1",
     "@shadcn/react": "^0.3.0",
     "@types/three": "^0.185.4",

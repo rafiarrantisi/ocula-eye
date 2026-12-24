@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { tissue, setFade, C, type Tissue, type TissueOptions } from './materials';
-import { capsOf, revolve, rim, merge, surface, tube, cap, at, rng, FULL, HALF, type Arc, type V3 } from './geometry';
+import { capsOf, revolve, rim, merge, surface, tube, cap, at, rng, FULL, HALF, type Arc, type V3, surfaceFast } from './geometry';
 import * as E from '../../../lib/anatomy/eye';
 import type { Strip, AnteriorState } from '../../../lib/anatomy/eye';
 
@@ -29,7 +29,7 @@ export interface AnteriorOptions { arc: Arc; state: AnteriorState; cornea?: Stri
 export function irisSurface(s: Strip, side: 'a' | 'b', arc: Arc, q = 1) {
   // sculpted relief: radial folds, collarette crest and contraction furrows
   const p = side === 'a' ? s.a : s.b, amp = side === 'a' ? 1 : .35;
-  return surface((u, v) => { const t = arc.start + arc.sweep * v, [x, r] = at(p, u), w = Math.sin(t * 7 + 2) * .9, rel = amp * (.024 * Math.sin(t * 58 + w + u * 3) * Math.sin(Math.PI * Math.min(1, u * 1.3)) ** .6 + .020 * Math.sin(t * 31 + 1.7 * w) * (1 - u) + (side === 'a' ? .016 * Math.sin(u * 58) * E.ramp(.5, .7, u) * (1 - E.ramp(.88, 1, u)) : 0)); return [x + rel, r * Math.cos(t), r * Math.sin(t)]; }, Math.round(64 * q), Math.round(arc.seg * 2.4 * q), side === 'b');
+  return (q < 1 ? surfaceFast : surface)((u, v) => { const t = arc.start + arc.sweep * v, [x, r] = at(p, u), w = Math.sin(t * 7 + 2) * .9, rel = amp * (.024 * Math.sin(t * 58 + w + u * 3) * Math.sin(Math.PI * Math.min(1, u * 1.3)) ** .6 + .020 * Math.sin(t * 31 + 1.7 * w) * (1 - u) + (side === 'a' ? .016 * Math.sin(u * 58) * E.ramp(.5, .7, u) * (1 - E.ramp(.88, 1, u)) : 0)); return [x + rel, r * Math.cos(t), r * Math.sin(t)]; }, Math.round(64 * q), Math.round(arc.seg * 2.4 * q), side === 'b');
 }
 export function buildIris(p: Part, s: AnteriorState, arc: Arc, iridotomy = false, tint?: { a: string; b: string; c: string }, q = 1) {
   const old = [...p.children] as THREE.Mesh[]; for (const c of old) { (c.material as THREE.Material).dispose(); } p.clearMeshes(); const st = E.iris(s), front = tissue({ color: '#ffffff', pattern: 'iris', bump: .035, bumpScale: 9, rough: .62, sss: .18, sssColor: '#b0703c' }), back = tissue({ color: '#241510', color2: '#38211a', bump: .03, rough: .6 });

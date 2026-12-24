@@ -205,7 +205,6 @@ export default function ImagingCase(props: ImagingCaseProps): React.JSX.Element 
   return (
     <section className='ocf-case' aria-label={caseMeta.title}>
       <header className='ocf-case-head'>
-        <p className='ocf-eyebrow'>ID media: {caseMeta.mediaId}</p>
         <h2>{caseMeta.title}</h2>
         <p>{caseMeta.instruction}</p>
       </header>

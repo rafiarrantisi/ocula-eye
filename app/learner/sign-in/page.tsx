@@ -6,16 +6,14 @@ export default function LearnerSignInPage() {
   return (
     <main className="lab-page">
       <DocHeader current="learner" />
-      <p className="lab-eyebrow">OCULA · MASUK PESERTA</p>
       <h1>Masuk</h1>
       {demo ? (
         <p className="lab-note">
-          Mode demo lokal: sesi anonim dibuat otomatis saat membuka halaman penugasan. Tidak ada kata sandi,
-          tidak ada data pribadi.
+          Mode contoh: halaman penugasan dapat dibuka langsung, tanpa kata sandi dan tanpa data pribadi.
         </p>
       ) : (
         <p className="lab-note lab-warn" role="status">
-          Masuk memakai auth institusi yang dikelola (belum dikonfigurasi di deployment ini).
+          Masuk membutuhkan akun institusi, yang belum tersedia di versi ini.
         </p>
       )}
       <p className="lab-note">

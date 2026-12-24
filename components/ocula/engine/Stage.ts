@@ -63,13 +63,18 @@ export class Stage {
   /* ── content ── */
   setPanes(panes: Pane[], mode: PaneMode = 'single') {
     for (const p of this.panes) if (!panes.some(q => q.root === p.root)) this.scene.remove(p.root);
-    for (const p of panes) if (p.root.parent !== this.scene) this.scene.add(p.root); this.panes = panes; this.mode = panes.length < 2 ? 'single' : mode; this.touch(true); this.updateOffset();
+    for (const p of panes) { this.shown.add(p.root); if (p.root.parent !== this.scene) this.scene.add(p.root); } this.panes = panes; this.mode = panes.length < 2 ? 'single' : mode; this.touch(true); this.updateOffset();
   }
+  private shown = new Set<THREE.Object3D>();
+  /** Frees every subject shown since the last call, including ones no longer on screen. */
+  disposeShown() { for (const r of this.shown) { this.scene.remove(r); disposeTree(r); } this.shown.clear(); this.panes = []; }
   setWipe(x: number) { this.wipe = Math.max(.04, Math.min(.96, x)); this.touch(false); }
   /** Something changed: redraw, and refresh shadows when geometry moved. */
   touch(shadows = false) { this.dirty = true; if (shadows) this.shadowDirty = true; this.stillAt = performance.now(); this.sample = 0; this.idsReady = false; this.wake(); }
   hold = false;
-  wake() { if (!this.raf && !this.disposed && !this.hold) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
+  /** The clock restarts only from rest: resetting it between frames would make every heavy frame count as 1 ms. */
+  wake() { if (this.raf || this.disposed || this.hold) return; if (!this.awake) { this.awake = true; this.last = performance.now(); } this.raf = requestAnimationFrame(this.loop); }
+  private awake = false;
 
   /* ── camera ── */
   pose(): CameraPose { const r = (v: THREE.Vector3) => v.toArray().map(x => Math.round(x * 100) / 100) as V3; return { position: r(this.camera.position), target: r(this.controls.target) }; }
@@ -102,9 +107,9 @@ export class Stage {
   private resize() {
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight); if (w === this.size.w && h === this.size.h) return; this.size = { w, h };
     const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.7e6 / (w * h))); this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false);
-    const W = Math.round(w * dpr), H = Math.round(h * dpr); for (const t of [this.rtL, this.rtS, this.rtA, this.rtB, this.rtId]) t?.dispose();
+    const W = Math.round(w * dpr), H = Math.round(h * dpr); this.full = { W, H }; this.scale = 1; for (const t of [this.rtL, this.rtS, this.rtA, this.rtB, this.rtId]) t?.dispose();
     const o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter } as const;
-    this.rtL = new THREE.WebGLRenderTarget(W, H, { ...o, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true, samples: 4 });
+    this.rtL = new THREE.WebGLRenderTarget(W, H, { ...o, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true, samples: 4, resolveDepthBuffer: false, resolveStencilBuffer: false }); // depth is never read back; resolving it cost 60–90 % of a frame on an integrated GPU
     this.rtS = new THREE.WebGLRenderTarget(W, H, { ...o, stencilBuffer: true }); this.rtA = new THREE.WebGLRenderTarget(W, H, { ...o, type: THREE.FloatType, depthBuffer: false }); this.rtB = this.rtA.clone();
     this.idW = Math.round(w / 2); this.idH = Math.round(h / 2); this.rtId = new THREE.WebGLRenderTarget(this.idW, this.idH, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, stencilBuffer: true }); this.idBuf = [new Uint8Array(this.idW * this.idH * 4), new Uint8Array(this.idW * this.idH * 4)];
     this.updateOffset(); this.refit(0); this.touch();
@@ -121,12 +126,17 @@ export class Stage {
     if (moving) { this.stillAt = now; this.dirty = true; this.sample = 0; this.idsReady = false; }
     const flows = this.overlayTick?.(dt, now) ?? false, idle = now - this.stillAt > 130;
     this.renderer.info.reset();
-    if (this.dirty && !idle) { this.sample = 0; this.idsReady = false; this.live(); this.measure(dt); this.onFrame?.(); }
+    if (this.dirty && !idle) { this.sample = 0; this.idsReady = false; this.live(); this.measure(dt); this.adapt(dt); this.onFrame?.(); }
     else if (this.sample < SAMPLES) { if (this.sample === 0) { this.readIds(); this.dirty = false; this.onFrame?.(); this.onIdle?.(); } const n = this.slow > 45 ? 1 : 2; for (let k = 0; k < n && this.sample < SAMPLES; k++) this.refine(); this.slow = this.slow * .7 + dt * .3; if (dt > 400 && this.sample < 3) this.sample = SAMPLES; this.present(flows); }
     else if (flows) { this.present(true); this.measure(dt); }
     this.samplesDone = this.sample;
     if (moving || flows || this.dirty || this.sample < SAMPLES || this.tween) this.wake();
+    this.awake = this.raf !== 0;
   };
+  private full = { W: 1, H: 1 };
+  /** While things move, trade resolution for frame rate; the still is always full resolution. */
+  private adapt(dt: number) { this.pace = this.pace * .85 + Math.min(dt, 80) * .15; if (++this.held < 14) return; const s = this.pace > 21 && this.scale > (this.pace > 29 ? .42 : .55) ? this.scale - .15 : this.pace < 13 && this.scale < 1 ? Math.min(1, this.scale + .1) : this.scale; if (s !== this.scale) { this.scale = s; this.held = 0; this.rtL.setSize(Math.round(this.full.W * s), Math.round(this.full.H * s)); } }
+  private pace = 16; private held = 0;
   private measure(dt: number) { this.frames.push(dt); if (this.frames.length > 90) this.frames.shift(); }
   get fps() { const a = this.frames.slice().sort((x, y) => x - y); return a.length ? Math.round(1000 / a[Math.floor(a.length / 2)]) : 0; }
   stats(): StageStats { const i = this.renderer.info; return { fps: this.fps, samples: this.samplesDone, draws: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length ?? 0 }; }
@@ -138,17 +148,19 @@ export class Stage {
   private dir(x: number, y: number, z: number) { const b = this.basis(); return b.x.multiplyScalar(x).addScaledVector(b.y, y).addScaledVector(b.z, z).normalize(); }
   private live() {
     this.camera.updateMatrixWorld(); this.aim(this.key, this.dir(-.52, .72, .62)); this.aim(this.dome, this.dir(.25, .55, .75)); this.aim(this.rim, this.dir(.7, .35, -.75));
-    this.key.shadow.needsUpdate = true; this.key.shadow.intensity = .82; this.dome.shadow.intensity = 0; STUDIO.uEnvK.value = 1; this.shadowDirty = false;
+    this.key.shadow.needsUpdate = true; this.key.shadow.intensity = .82; this.dome.shadow.intensity = 0; STUDIO.uEnvK.value = 1; STUDIO.uLive.value = 1; this.shadowDirty = false;
     this.camera.layers.enable(OVER); this.renderer.setRenderTarget(this.rtL); this.renderer.clear(); this.drawPanes(this.rtL);
     this.renderer.setRenderTarget(null); this.renderer.clear(); this.mOut.uniforms.a.value = this.rtL.texture; this.pass(this.mOut, null);
   }
+  /** Starts compiling the shared tissue shader while the first subject is still being built. */
+  prewarm(mats: THREE.Material[]) { const g = new THREE.Group(), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2)); for (const m of mats) { const x = new THREE.Mesh(geo, m); x.receiveShadow = true; g.add(x); } this.scene.add(g); this.renderer.setRenderTarget(this.rtS); void this.renderer.compileAsync(this.scene, this.camera).finally(() => { if (this.disposed) return; this.scene.remove(g); }); this.renderer.setRenderTarget(null); }
   /** Compiles every program for the current content off the main thread before it is shown. */
   async warm() { this.camera.updateMatrixWorld(); for (const l of [this.key, this.dome]) l.shadow.intensity = 1; this.renderer.setRenderTarget(this.rtS); const vis = this.panes.map(p => p.root.visible); this.panes.forEach(p => { p.root.visible = true; }); const w = this.renderer.compileAsync(this.scene, this.camera); this.renderer.setRenderTarget(null); this.panes.forEach((p, i) => { p.root.visible = vis[i]; }); await w; }
   private refine() {
     const n = this.sample, a = halton(n + 1, 2), b = halton(n + 1, 3), c = halton(n + 1, 5), d = halton(n + 1, 7), e = halton(n + 1, 11), f = halton(n + 1, 13);
     this.camera.updateMatrixWorld(); const r = Math.sqrt(c) * .30, t = d * 6.2832; this.aim(this.key, this.dir(-.52 + r * Math.cos(t), .72 + r * Math.sin(t) * .6, .62));
     const cz = Math.sqrt(1 - e * .94), sz = Math.sqrt(Math.max(0, 1 - cz * cz)), p = f * 6.2832; this.aim(this.dome, this.dir(sz * Math.cos(p), sz * Math.sin(p) + .28, cz)); this.aim(this.rim, this.dir(.7, .35, -.75));
-    for (const l of [this.key, this.dome]) { l.shadow.needsUpdate = true; l.shadow.intensity = 1; } STUDIO.uEnvK.value = .66; const di = this.dome.intensity; this.dome.intensity = di * 1.55;
+    for (const l of [this.key, this.dome]) { l.shadow.needsUpdate = true; l.shadow.intensity = 1; } STUDIO.uEnvK.value = .66; STUDIO.uLive.value = 0; const di = this.dome.intensity; this.dome.intensity = di * 1.55;
     STUDIO.uSeed.value = n + 1; const v = this.camera.view!, ox = v.offsetX, oy = v.offsetY; this.camera.setViewOffset(v.fullWidth, v.fullHeight, ox + a - .5, oy + b - .5, v.width, v.height); this.jx = a - .5;
     this.camera.layers.disable(OVER); this.renderer.setRenderTarget(this.rtS); this.renderer.clear(); this.drawPanes(this.rtS); this.camera.layers.enable(OVER);
     this.jx = 0; this.camera.setViewOffset(v.fullWidth, v.fullHeight, ox, oy, v.width, v.height); this.dome.intensity = di;
@@ -187,6 +199,8 @@ export class Stage {
   private click(cx: number, cy: number) { if (!this.idsReady) return; const r = this.canvas.getBoundingClientRect(), a = this.idAt(cx - r.left, cy - r.top, 0), b = this.idAt(cx - r.left, cy - r.top, 1); const id = (a && a !== this.lastPick ? a : b || a) || ''; this.lastPick = id; this.onPick?.(id || null); }
   /** Is structure `id` really visible within a few pixels of this stage position? */
   seen(id: string, x: number, y: number, rad = 5) { if (!this.idsReady) return true; for (let dy = -rad; dy <= rad; dy += 2.5) for (let dx = -rad; dx <= rad; dx += 2.5) if (this.idAt(x + dx, y + dy, 0) === id || this.idAt(x + dx, y + dy, 1) === id) return true; return false; }
+  /** Does any opaque tissue lie under this stage rectangle? */
+  covers(x: number, y: number, w: number, h: number) { if (!this.idsReady) return false; for (const fx of [.04, .35, .65, .96]) for (const fy of [.2, .8]) if (this.idAt(x + w * fx, y + h * fy, 1)) return true; return false; }
   project(p: V3 | THREE.Vector3, pane = 0) { if (this.mode === 'side') this.paneOffset(pane); const v = (p instanceof THREE.Vector3 ? p.clone() : new THREE.Vector3(...p)).project(this.camera), side = this.mode === 'side', W = this.paneW(); if (side && pane) this.paneOffset(0); return { x: (v.x * .5 + .5) * W + (side ? this.region.l + pane * W : 0), y: (-v.y * .5 + .5) * this.size.h, z: v.z }; }
 
   dispose() { this.disposed = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.controls.dispose(); for (const t of [this.rtL, this.rtS, this.rtA, this.rtB, this.rtId]) t.dispose(); this.quad.geometry.dispose(); this.mAcc.dispose(); this.mOut.dispose(); this.depthMat.dispose(); this.renderer.dispose(); }

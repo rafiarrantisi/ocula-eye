@@ -22,6 +22,12 @@ function grid(pos: Float32Array, nor: Float32Array, uv: Float32Array, nu: number
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
 }
 
+/** Like `surface`, but one evaluation per vertex: for shapes rebuilt every frame while they move. */
+export function surfaceFast(fn: (u: number, v: number) => V3, nu: number, nv: number, flip = false) {
+  const N = (nu + 1) * (nv + 1), pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), uv = new Float32Array(N * 2); let k = 0; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++, k++) { pos.set(fn(i / nu, j / nv), k * 3); uv.set([i / nu, j / nv], k * 2); }
+  const s = flip ? -1 : 1, w = nv + 1; k = 0; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++, k++) { const a = (Math.max(0, i - 1) * w + j) * 3, b = (Math.min(nu, i + 1) * w + j) * 3, c = (i * w + Math.max(0, j - 1)) * 3, d = (i * w + Math.min(nv, j + 1)) * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[d] - pos[c], vy = pos[d + 1] - pos[c + 1], vz = pos[d + 2] - pos[c + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; nor.set([x / l * s, y / l * s, z / l * s], k * 3); }
+  return grid(pos, nor, uv, nu, nv, flip);
+}
 export const at = (p: Pt[], u: number): Pt => { const t = Math.max(0, Math.min(1, u)) * (p.length - 1), k = Math.min(p.length - 2, Math.floor(t)), f = t - k; return [p[k][0] + (p[k + 1][0] - p[k][0]) * f, p[k][1] + (p[k + 1][1] - p[k][1]) * f]; };
 const tangent = (p: Pt[], i: number): Pt => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
 

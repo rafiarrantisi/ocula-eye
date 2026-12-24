@@ -72,6 +72,12 @@ describe('numbers quoted in reveal texts match the models', () => {
     expect(a.state.IOP.toFixed(1)).toBe('15.7');
     expect(b.state.IOP.toFixed(1)).toBe('22.3');
   });
+  it('aqueous: raising uveoscleral outflow lowers the pressure without touching facility', () => {
+    const steps = allScenes.find(s => s.id === 'aqueous-balance')!.steps, before = steps.find(s => s.id === 'resistance')!.set!, after = steps.find(s => s.id === 'uveoscleral')!.set!, at = (p: typeof before) => { const r = evaluateAqueous({ F: Number(p.F), C: Number(p.C), U: Number(p.U), Pv: 9 }); if (!r.ok) throw new Error('model rejected input'); return r.state.IOP; };
+    expect(after.C).toBe(before.C);
+    expect(at(after)).toBeCloseTo(19, 5);
+    expect(at(after)).toBeLessThan(at(before));
+  });
   it('optics: the rounded −2.75 D lens in step 3 still focuses on the retina', () => {
     const r = solveEye({ axialLengthMm: 25.2, accommodationD: 0, objectDistanceM: null, correction: { powerD: -2.75, vertexMm: 12 } });
     expect(r.ok && r.value.focus).toBe('on-retina');

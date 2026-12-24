@@ -22,6 +22,7 @@ export default function LearnerHome({ demoMode }: { demoMode: boolean }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!demoMode) return;
     let cancelled = false;
     (async () => {
       await fetch('/api/preview-session', {
@@ -36,7 +37,7 @@ export default function LearnerHome({ demoMode }: { demoMode: boolean }) {
       }).catch(() => null);
       if (cancelled) return;
       if (!res || !res.ok) {
-        setError('Penugasan tidak tersedia (butuh mode demo + seed, atau auth institusi).');
+        setError('Penugasan tidak dapat dimuat. Coba muat ulang halaman.');
         setData(null);
         return;
       }
@@ -46,7 +47,7 @@ export default function LearnerHome({ demoMode }: { demoMode: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [subject]);
+  }, [demoMode, subject]);
 
   async function signOut() {
     await fetch('/api/preview-session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => null);
@@ -57,25 +58,24 @@ export default function LearnerHome({ demoMode }: { demoMode: boolean }) {
   return (
     <main className="lab-page">
       <DocHeader current="learner" />
-      <p className="lab-eyebrow">OCULA · PESERTA</p>
       <h1>Penugasanku</h1>
       {demoMode && (
         <p className="lab-note lab-demo" role="status">
-          Mode demo lokal. Pilih identitas demo (bukan akun asli) — masuk institusi memakai auth yang dikelola.
+          Mode contoh: pilih salah satu peserta contoh. Ini bukan akun asli.
         </p>
       )}
       {!demoMode && (
         <p className="lab-note lab-warn" role="status">
-          Masuk peserta membutuhkan auth institusi yang dikelola.
+          Penugasan membutuhkan akun institusi, yang belum tersedia di versi ini. Atlas, topik, dan kuliah dapat dipakai tanpa akun.
         </p>
       )}
-      <div className="preset-row" role="group" aria-label="Identitas demo">
+      {demoMode && <div className="preset-row" role="group" aria-label="Identitas demo">
         {DEMO_LEARNERS.map((s) => (
           <button key={s} type="button" className={subject === s ? 'active' : ''} onClick={() => setSubject(s)}>
             {s}
           </button>
         ))}
-      </div>
+      </div>}
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
@@ -94,8 +94,8 @@ export default function LearnerHome({ demoMode }: { demoMode: boolean }) {
         </>
       )}
       <p className="lab-note">
-        <button type="button" className="lab-button" onClick={signOut}>Keluar</button>{' '}
-        <a href="/lab">Latihan bebas</a>
+        {demoMode && <><button type="button" className="lab-button" onClick={signOut}>Keluar</button>{' '}</>}
+        <a href="/lab">Latihan fundus</a>
       </p>
     </main>
   );

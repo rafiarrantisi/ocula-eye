@@ -22,6 +22,7 @@ export const def: SceneDef = {
     { id: 'resistance', title: { id: 'Resistensi trabekular naik', en: 'Trabecular resistance rises' }, body: { id: 'Fasilitas C diturunkan dari 0,30 ke 0,15.', en: 'Facility C lowered from 0.30 to 0.15.' }, claims: ['C-AQ-003', 'C-GLC-001'], set: { F: 2.5, C: 0.15, U: 0.5 },
       prediction: { question: { id: 'TIO model akan…', en: 'Model IOP will…' }, options: [{ id: 'Naik', en: 'Rise' }, { id: 'Turun', en: 'Fall' }, { id: 'Tetap', en: 'Stay' }], answer: 0, reveal: { id: 'Naik dari 15,7 ke 22,3 mmHg pada model (nilai hipotetis).', en: 'Rises from 15.7 to 22.3 mmHg in the model (hypothetical values).' } } },
     { id: 'production', title: { id: 'Produksi diturunkan', en: 'Production lowered' }, body: { id: 'F diturunkan (prinsip penghambat produksi).', en: 'F lowered (principle of production-reducing drugs).' }, claims: ['C-AQ-003', 'C-DRUG-001'], set: { F: 1.8, C: 0.15, U: 0.5 } },
+    { id: 'uveoscleral', title: { id: 'Aliran uveosklera dinaikkan', en: 'Uveoscleral outflow raised' }, body: { id: 'U dinaikkan dari 0,50 ke 1,00 (prinsip analog prostaglandin). Fasilitas trabekular tetap rendah, tetapi beban jalur konvensional berkurang.', en: 'U raised from 0.50 to 1.00 (principle of prostaglandin analogues). Trabecular facility stays low, but the conventional route carries less.' }, claims: ['C-AQ-003', 'C-DRUG-001'], set: { F: 2.5, C: 0.15, U: 1 } },
   ],
 };
 export default def;

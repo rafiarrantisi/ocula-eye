@@ -1,15 +1,13 @@
 .lab-page{max-width:860px;margin:0 auto;padding:0 20px 64px;color:var(--ink,var(--ink));font-family:var(--sans)}
 .lab-case{max-width:1100px;margin:0 auto;padding:0 20px 64px}
-.lab-eyebrow{font-size:14.5px;color:var(--ink-2);font-weight:600}
-.lab-page h1{font:500 clamp(30px,3vw,42px)/1.12 var(--serif);letter-spacing:-.02em;margin:10px 0 12px;color:var(--ink)}
+.lab-eyebrow{font-size:15px;color:var(--ink-2)}
+.lab-page h1{font:500 clamp(30px,3vw,42px)/1.12 var(--sans);letter-spacing:-.022em;word-spacing:.06em;margin:10px 0 12px;color:var(--ink)}
 .lab-note{font-size:16px;line-height:1.8;color:var(--ink-2);margin-top:12px;max-width:640px}
 .lab-note strong{color:var(--ink)}
 .lab-note code{background:var(--sheet-2);border:1px solid var(--hair);border-radius:4px;padding:1px 6px;font-size:14.5px}
-.lab-warn{border:1px solid #e6cf8c;border-left:2px solid #b98a1b;background:#fdf3da;border-radius:6px;padding:12px 14px}
-.lab-demo{border:1px solid var(--accent);border-left:2px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:12px 14px}
-.lab-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
-.lab-list a{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card,var(--sheet));border:1px solid var(--hair);border-radius:7px;padding:14px 16px;color:inherit;text-decoration:none;cursor:pointer}
-.lab-list a:hover{border-color:var(--accent);background:var(--sheet)}
+.lab-warn,.lab-demo{color:var(--ink);font-weight:600}
+.lab-list{list-style:none;margin:26px 0 0;padding:0}.lab-list li{border-top:1px solid var(--hair)}.lab-list li:last-child{border-bottom:1px solid var(--hair)}
+.lab-list a,.lab-row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 2px;color:inherit;text-decoration:none}.lab-list a{cursor:pointer}
 .lab-list a:hover strong{color:var(--accent)}
 .lab-list strong{font-size:16px;font-weight:550;display:block}
 .lab-list span{font-size:14.5px;color:var(--ink-2);white-space:nowrap}
@@ -33,7 +31,7 @@
 .bridge-skip{background:none;border:0;color:var(--ink-2);font-size:14.5px;cursor:pointer;padding:4px 0;text-decoration:underline}
 .mech-returnbar{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--hair);border-radius:6px;padding:10px 14px;font-size:14.5px;color:var(--ink-2);margin-top:14px}
 .mech-returnbar button{background:none;border:0;color:var(--accent);font-size:14.5px;cursor:pointer;text-decoration:underline;white-space:nowrap}
-.quiz-feedback{font-size:14.5px;border:1px solid var(--accent);padding:10px;background:var(--accent-soft);color:var(--ink);border-radius:4px;margin-top:10px}
+.quiz-feedback{font-size:15px;color:var(--ink);margin-top:12px}
 .small-note{font-size:14.5px;color:var(--ink-2);line-height:1.7}
 .mech-question{margin-top:14px}
 .mech-question>p:first-child{font-size:16px;color:var(--ink-2);line-height:1.8;margin:0 0 4px}

@@ -44,15 +44,15 @@ export default function FacultyHome({ demoMode }: { demoMode: boolean }) {
       setData(res.body);
       setError('');
     } else {
-      setError('Tidak dapat memuat. Mode demo memerlukan LAB_DEMO_STORE=1 dan seed.');
+      setError('Kohort tidak dapat dimuat. Coba muat ulang halaman.');
     }
   }, [institutionId]);
 
   useEffect(() => {
     // Initial data load on mount/navigation: legitimate effect use (async fetch, not render-derived state).
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    refresh();
-  }, [refresh]);
+    if (demoMode) refresh();
+  }, [demoMode, refresh]);
 
   async function createCohort(e: React.FormEvent) {
     e.preventDefault();
@@ -77,22 +77,21 @@ export default function FacultyHome({ demoMode }: { demoMode: boolean }) {
   return (
     <main className="lab-page">
       <DocHeader current="faculty" />
-      <p className="lab-eyebrow">OCULA · FAKULTAS</p>
       <h1>Kohort & penugasan</h1>
       {demoMode && (
         <p className="lab-note lab-demo" role="status">
-          Mode demo lokal sebagai fasilitator demo. Tanpa auth asli, tanpa data nyata.
+          Mode contoh: kohort dan peserta di sini bukan data nyata.
         </p>
       )}
       {!demoMode && (
         <p className="lab-note lab-warn" role="status">
-          Area ini membutuhkan auth institusi yang dikelola. Minta administrator mengonfigurasi penyedia auth.
+          Kohort dan penugasan membutuhkan akun institusi, yang belum tersedia di versi ini. Atlas, topik, dan kuliah dapat dipakai tanpa akun.
         </p>
       )}
       {error && (
         <p role="alert">{error}</p>
       )}
-      <form onSubmit={createCohort} className="lab-form">
+      {demoMode && <form onSubmit={createCohort} className="lab-form">
         <label>
           ID institusi
           <input value={institutionId} onChange={(e) => setInstitutionId(e.target.value)} />
@@ -104,7 +103,7 @@ export default function FacultyHome({ demoMode }: { demoMode: boolean }) {
         <button type="submit" className="lab-button" disabled={busy || !demoMode}>
           Buat kohort
         </button>
-      </form>
+      </form>}
       {data && (
         <>
           <h2 className="lab-h2">Kohort ({data.cohorts.length})</h2>
@@ -131,7 +130,7 @@ export default function FacultyHome({ demoMode }: { demoMode: boolean }) {
           </ol>
         </>
       )}
-      <p className="lab-note"><a href="/lab">← Lab latihan</a></p>
+      <p className="lab-note"><a href="/lab">Latihan fundus</a></p>
     </main>
   );
 }

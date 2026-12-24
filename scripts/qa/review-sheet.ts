@@ -85,8 +85,8 @@ for (const [area, ids] of AREAS) for (const id of ids) {
 }
 cov.push('', '## Kuliah siap buka', '', ...lectures.map(l => `- **${l.title.id}** — \`/ajar?lecture=${l.id}&pos=0\` (${l.items.length} langkah)`), '',
   '## Celah yang tercatat', '',
-  '- Materi berikut **tidak** ada di navigasi karena belum lengkap: AMD neovaskular, klasifikasi derajat DR, gonioskopi bergambar, tes warna, refleks kornea, nistagmus.',
-  '- Sebagian besar klaim didukung satu sumber (StatPearls); AAO PPP, BCSC, FIPAT belum dibaca.',
+  '- Materi berikut **tidak** ada di navigasi karena belum lengkap: gonioskopi bergambar, tes warna, refleks kornea, nistagmus.',
+  '- Sebagian besar klaim didukung satu sumber; AAO PPP, BCSC, FIPAT belum dibaca.',
   '- Tidak ada citra pasien nyata; semua gambar sintetis/skematik.', '');
 writeFileSync(`${OUT}/COVERAGE.md`, cov.join('\n'));
 console.log(`REVIEW_SpM: ${rows.length} rows; COVERAGE: ${AREAS.length} areas`);

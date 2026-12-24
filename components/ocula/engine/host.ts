@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { Stage, disposeTree, type Fit, type LabelSpec, type Pane, type PaneMode, type CameraPose } from './Stage';
+import { Stage, type Fit, type LabelSpec, type Pane, type PaneMode, type CameraPose } from './Stage';
 import { LabelLayer } from './LabelLayer';
-import { ACCENT } from './materials';
+import { ACCENT, tissue } from './materials';
 import type { LabelMode, ParamValues, TeachLang } from '../../../lib/domain/teach/sceneState';
 
 export interface SceneInput {
@@ -48,8 +48,12 @@ async function loadMesh(name: string): Promise<Record<string, THREE.BufferGeomet
 export class SceneHost {
   stage: Stage; labels: LabelLayer; view: SceneView | null = null; private input: SceneInput | null = null; private key = ''; private token = 0; private textures = new Set<THREE.Texture>(); private boxPts: THREE.Vector3[] = [];
   onSelect?: (id: string | null) => void; onReady?: (id: string) => void; onPose?: (p: CameraPose) => void; id = '';
+  /** True while a step's picture is still being built. */
+  busy = false;
+  /** Opens an app link without reloading (set by the shell; also used by visual QA). */
+  open?: (path: string, search: string) => void;
   constructor(canvas: HTMLCanvasElement, host: HTMLElement, private layer: HTMLElement) {
-    this.stage = new Stage(canvas, host); const s = this.stage; s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; this.labels = new LabelLayer(layer, s); this.labels.body = () => this.body(); this.labels.onSelect = id => this.onSelect?.(id);
+    this.stage = new Stage(canvas, host); const s = this.stage; s.prewarm([tissue({ color: '#fff' }), tissue({ color: '#fff', double: true })]); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; this.labels = new LabelLayer(layer, s); this.labels.body = () => this.body(); this.labels.onSelect = id => this.onSelect?.(id);
     s.onPick = id => this.onSelect?.(id); s.onFrame = () => this.labels.update(); s.onIdle = () => this.labels.update(true); s.onHover = id => { canvas.style.cursor = id ? 'pointer' : 'grab'; }; s.onPose = (p, user) => { if (user) this.onPose?.(p); };
     s.tick = dt => { const m = this.view?.tick?.(dt, this.input!) ?? false; if (m && this.input) { s.setBounds(this.view!.bounds(this.input)); } return m; }; s.overlayTick = dt => (this.input?.playing !== false && this.view?.overlayTick?.(dt, this.input!)) || false;
   }
@@ -62,20 +66,24 @@ export class SceneHost {
   }
   /** Swaps the subject on the same stage. Returns false when a newer request superseded this one. */
   async show(id: string, load: () => Promise<{ create: SceneFactory }>, input: SceneInput, pose?: CameraPose | null) {
-    const t = ++this.token, cv = this.stage.canvas; const first = !this.view; if (!first) cv.style.opacity = '0';
+    const t = ++this.token, cv = this.stage.canvas; const first = !this.view; if (!first) { cv.style.opacity = '0'; this.layer.style.opacity = '0'; }
     const [mod] = await Promise.all([load(), first || this.stage.reduced ? null : new Promise(r => setTimeout(r, 170))]); if (t !== this.token) return false;
-    const old = this.view, oldTex = this.textures; this.textures = new Set(); const view = await mod.create(this.ctx(), input); if (t !== this.token) { view.dispose?.(); return false; }
-    if (old) { for (const p of this.stage.panes) disposeTree(p.root); old.dispose?.(); oldTex.forEach(x => x.dispose()); this.labels.set([], 'off', null); }
-    this.id = id; this.view = view; this.input = null; this.key = ''; this.stage.camera.userData.ready = false; this.stage.hold = true; try { await this.update(input); await this.stage.warm(); } finally { this.stage.hold = false; } if (t !== this.token) return false; this.stage.touch(true); if (pose) this.stage.setPose(pose, 0); this.stage.hasOverlay = !!view.overlay; cv.style.opacity = '1'; this.onReady?.(id); return true;
+    const old = this.view, oldTex = this.textures; this.textures = new Set(); performance.mark('ocula:code'); const view = await mod.create(this.ctx(), input); performance.mark('ocula:built'); if (t !== this.token) { view.dispose?.(); return false; }
+    if (old) { this.stage.disposeShown(); old.dispose?.(); oldTex.forEach(x => x.dispose()); this.labels.set([], 'off', null); }
+    this.id = id; this.view = view; this.input = null; this.key = ''; this.stage.camera.userData.ready = false; this.stage.hold = true; try { await this.update(input); performance.mark('ocula:updated'); await this.stage.warm(); performance.mark('ocula:warm'); } finally { this.stage.hold = false; } if (t !== this.token) return false; this.stage.touch(true); if (pose) this.stage.setPose(pose, 0); this.stage.hasOverlay = !!view.overlay; cv.style.opacity = '1'; this.layer.style.opacity = ''; this.onReady?.(id); return true;
   }
   async update(input: SceneInput) {
-    const v = this.view; if (!v) return; const prev = this.input; this.input = input; await v.update(input, prev); if (this.view !== v || this.input !== input) return;
+    const v = this.view; if (!v) return; const prev = this.input; this.input = input; this.busy = true;
+    // The title changes at once; never leave the previous picture under it while a new one is being built.
+    const cv = this.stage.canvas, wait = prev ? setTimeout(() => { if (this.input !== input) return; cv.style.opacity = '0'; this.layer.style.opacity = '0'; }, 50) : 0;
+    try { await v.update(input, prev); } finally { clearTimeout(wait); if (this.input === input) this.busy = false; } if (this.view !== v || this.input !== input) return;
+    if (prev) { cv.style.opacity = '1'; } this.layer.style.opacity = '';
     const { panes, mode } = v.panes(input); this.stage.setPanes(panes, mode); this.stage.setBounds(v.bounds(input)); const f = v.fit(input); this.boxPts = f.points; this.layer.parentElement?.style.setProperty('--outer', f.gutter === 'left' ? '1' : '-1'); if (f.key !== this.key) { this.key = f.key; this.stage.fit(f, prev ? 900 : 0); }
     this.labels.set(v.labels(input), input.labels, input.selected); this.stage.touch(true);
   }
   recentre() { if (this.view && this.input) { const f = this.view.fit(this.input); this.boxPts = f.points; this.stage.fit(f, 700); } }
   private body() { let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const p of this.boxPts) { const q = this.stage.project(p, 0); l = Math.min(l, q.x); r = Math.max(r, q.x); t = Math.min(t, q.y); b = Math.max(b, q.y); } return { left: l, right: r, top: t, bottom: b }; }
-  dispose() { this.token++; for (const p of this.stage.panes) disposeTree(p.root); this.view?.dispose?.(); this.textures.forEach(t => t.dispose()); this.labels.dispose(); this.stage.dispose(); }
+  dispose() { this.token++; this.stage.disposeShown(); this.view?.dispose?.(); this.textures.forEach(t => t.dispose()); this.labels.dispose(); this.stage.dispose(); }
 }
 export const box = (a: [number, number, number], b: [number, number, number]) => new THREE.Box3(new THREE.Vector3(...a), new THREE.Vector3(...b));
 /** Corner points of a box: enough for a tight fit of boxy subjects. */

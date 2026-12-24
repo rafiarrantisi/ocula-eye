@@ -3,7 +3,7 @@ import { ALL_QUADRANTS, classify, fieldLoss, key, type Eye, type LesionSite } fr
 import { DEFECT } from '../../../content/scenes/visual-pathway';
 import type { ExtraProps } from './index';
 
-const FIELD = { left: ['#3f8fd8', '#1f4f9c'], right: ['#efa03a', '#b9501a'] };
+const FIELD = { left: ['#2f8df0', '#0f3fa8'], right: ['#f39a12', '#b83c06'] };
 /** Normal extent of the monocular field in degrees (temporal wider than nasal). */
 const EXTENT = { temporal: 95, nasal: 60, up: 60, down: 74 };
 function outline(eye: Eye) { const t = eye === 'OD' ? 1 : -1, pts: string[] = []; for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), rx = c * t > 0 ? EXTENT.temporal : EXTENT.nasal, ry = s > 0 ? EXTENT.down : EXTENT.up, e = 2 / 2.35; pts.push(`${(Math.sign(c) * Math.abs(c) ** e * rx).toFixed(1)},${(Math.sign(s) * Math.abs(s) ** e * ry).toFixed(1)}`); } return `M${pts.join('L')}Z`; }
@@ -18,7 +18,7 @@ export function FieldPlot({ eye, loss, lang, big, tint }: { eye: Eye; loss: Map<
 function Inset({ input, def }: ExtraProps) {
   const l = input.lang; if (def.id === 'imaging') return input.step === 2 ? <div className="oc-inset oc-fields big" style={{ left: '69%', top: '50%', transform: 'translate(-50%,-52%)' }}><FieldPlot eye="OD" loss={new Map()} lang={l} big /></div> : null;
   const loss = fieldLoss(String(input.params.lesion) as LesionSite), c = classify(loss), side = c.side ? (l === 'id' ? (c.side === 'left' ? ' kiri' : ' kanan') : ` (${c.side})`) : '';
-  return <div className="oc-inset" data-floor style={{ left: 24, bottom: 'max(62px, calc(var(--dock,60px) + 34px))' }}>{input.params.show !== 'field' && <ul className="oc-key"><li style={{ color: '#dd6b20' }}><span>{l === 'id' ? 'Retina nasal, menyilang' : 'Nasal retina, crossing'}</span></li><li style={{ color: '#2f6fbf' }}><span>{l === 'id' ? 'Retina temporal, tidak menyilang' : 'Temporal retina, uncrossed'}</span></li></ul>}<div className="oc-fields"><FieldPlot eye="OS" loss={loss} lang={l} tint={input.params.show === 'field'} /><FieldPlot eye="OD" loss={loss} lang={l} tint={input.params.show === 'field'} /></div><p className={input.revealed && c.name !== 'normal' ? 'oc-defect' : 'cap'} style={{ marginTop: 8 }}>{input.revealed ? DEFECT[c.name][l] + side : l === 'id' ? 'Baca polanya, lalu tebak lokasi lesi.' : 'Read the pattern, then place the lesion.'}</p></div>;
+  return <div className="oc-inset" data-floor style={{ left: 24, bottom: 'max(62px, calc(var(--dock,60px) + 34px))' }}>{input.params.show !== 'field' && <ul className="oc-key"><li style={{ color: '#e2560a' }}><span>{l === 'id' ? 'Retina nasal, menyilang' : 'Nasal retina, crossing'}</span></li><li style={{ color: '#1565d8' }}><span>{l === 'id' ? 'Retina temporal, tidak menyilang' : 'Temporal retina, uncrossed'}</span></li></ul>}<div className="oc-fields"><FieldPlot eye="OS" loss={loss} lang={l} tint={input.params.show === 'field'} /><FieldPlot eye="OD" loss={loss} lang={l} tint={input.params.show === 'field'} /></div><p className={input.revealed && c.name !== 'normal' ? 'oc-defect' : 'cap'} style={{ marginTop: 8 }}>{input.revealed ? DEFECT[c.name][l] + side : l === 'id' ? 'Baca polanya, lalu tebak lokasi lesi.' : 'Read the pattern, then place the lesion.'}</p></div>;
 }
 const extras = { Inset };
 export default extras;

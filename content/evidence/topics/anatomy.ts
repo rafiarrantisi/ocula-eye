@@ -47,7 +47,7 @@ export const anatomyTopic: EvidenceTopic = {
     },
     {
       id: 'C-RETINA-001', scene: 'atlas/globe', structure: 'retina',
-      text: { id: 'Diskus optik adalah bintik buta karena tidak memiliki sel batang maupun kerucut; fovea di tengah makula hanya berisi kerucut dan merupakan area ketajaman tertinggi.', en: 'The optic disc is the blind spot because it has no rods or cones; the fovea at the centre of the macula contains only cones and gives the highest acuity.' },
+      text: { id: 'Diskus optik adalah bintik buta karena tidak memiliki sel batang maupun kerucut; pusat fovea di tengah makula hanya berisi kerucut dan merupakan area ketajaman tertinggi.', en: 'The optic disc is the blind spot because it has no rods or cones; the centre of the fovea, in the middle of the macula, contains only cones and gives the highest acuity.' },
       refs: [{ sourceId: S.eye.id, locator: 'Structure and Function › retina paragraph', quote: 'the optic disk, also called the blind spot because it contains no rod or cone cells' }],
       scope: 'Topografi retina posterior.', uncertainty: 'low', representation: 'schematic',
       designImplication: 'Diskus optik ditempatkan nasal terhadap makula (anchor optic z < 0 pada mata kanan, cermin pada mata kiri).',

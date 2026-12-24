@@ -1,5 +1,6 @@
-import '@fontsource-variable/instrument-sans/wght.css';
-import '@fontsource-variable/source-serif-4/wght.css';
+/* eslint-disable @next/next/no-html-link-for-pages -- next/link prefetch fails on vinext's static export */
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '../../app/globals.css';
 import './doc.css';
 import { Mark } from './Mark';
 

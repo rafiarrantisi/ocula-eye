@@ -7,7 +7,7 @@ import { OVERLAY_LAYER } from './Stage';
 // Orientation everywhere: +y = vitreous (inner), −y = choroid (outer), as on OCT.
 export const CELL = { rod: '#8f86c6', cone: '#d98a4e', horizontal: '#c9657b', bipolar: '#4f9a94', bipolarOff: '#c79a3d', amacrine: '#b5609a', ganglion: '#3f7fb8', muller: '#a9b7a0', rpe: '#5b3a2c' };
 export const cellMat = (color: string, o: Partial<TissueOptions> = {}) => tissue({ color, color2: color, mix: 0, rough: .42, sss: .34, sssColor: '#ffffff', bump: .012, bumpScale: 1.2, ...o });
-export const lathe = (pts: [number, number][], seg = 18): THREE.BufferGeometry => { const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal'), n = pts.length * 6; return new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, i) => { const p = c.getPoint(i / n); return new THREE.Vector2(Math.max(0, p.x), p.y); }), seg); };
+export const lathe = (pts: [number, number][], seg = 18): THREE.BufferGeometry => { const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal'), n = pts.length * 4; return new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, i) => { const p = c.getPoint(i / n); return new THREE.Vector2(Math.max(0, p.x), p.y); }), seg); };
 const move = (g: THREE.BufferGeometry, x: number, y: number, z: number): THREE.BufferGeometry => g.translate(x, y, z);
 
 /** Outer + inner segment, soma and pedicle/spherule. y = 0 at the external limiting membrane. */

@@ -37,7 +37,7 @@
 .ocf-action-btn{font-size:14.5px;border:1px solid var(--hair);border-radius:5px;padding:9px 12px;min-height:40px;color:var(--ink);background:var(--secondary,#202c36)}
 .ocf-action-btn:hover:not(:disabled){border-color:var(--accent)}
 .ocf-hint{font-size:14.5px;line-height:1.6;color:var(--ink-2)}
-.ocf-limit-note{font-size:14.5px;color:#7a5a0c;border:1px solid #8b7d51;border-radius:5px;padding:8px 10px;background:#fdf3da}
+.ocf-limit-note{font-size:14.5px;font-weight:600;color:var(--ink)}
 .ocf-ready-note{font-size:14.5px;color:var(--ink-2)}
 
 /* AnnotationLayer */
@@ -92,7 +92,7 @@
 .ocf-mini-btn{font-size:14.5px;border:1px solid var(--hair);border-radius:4px;padding:7px 10px;min-height:34px;color:var(--accent)}
 .ocf-note{font-size:14.5px;line-height:1.7;color:var(--ink-2)}
 .ocf-grade-line{font-size:14px;font-weight:600}
-.ocf-rationale{border-left:2px solid var(--accent);padding-left:12px}
+.ocf-rationale{margin:0}
 .ocf-rationale h4{font-size:14.5px;font-weight:600;margin-bottom:6px}
 .ocf-rationale p{font-size:14px;line-height:1.8;color:var(--ink)}
 

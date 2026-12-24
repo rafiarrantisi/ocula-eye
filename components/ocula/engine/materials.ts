@@ -23,11 +23,11 @@ function noiseTextures() {
   const C = 16, S = 256, pts = Array.from({ length: C * C }, () => [R(), R()]), d = new Uint8Array(S * S * 2); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S * C, v = y / S * C, i = Math.floor(u), j = Math.floor(v); let f = 9, e = 9; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const c = pts[((j + q + C) % C) * C + (i + p + C) % C], r = Math.hypot(i + p + c[0] - u, j + q + c[1] - v); if (r < f) { e = f; f = r; } else if (r < e) e = r; } d[(y * S + x) * 2] = Math.min(1, f / 1.4) * 255; d[(y * S + x) * 2 + 1] = Math.min(1, e / 1.4) * 255; }
   n2 = new THREE.DataTexture(d, S, S, THREE.RGFormat); n2.minFilter = THREE.LinearMipmapLinearFilter; n2.magFilter = THREE.LinearFilter; n2.wrapS = n2.wrapT = THREE.RepeatWrapping; n2.generateMipmaps = true; n2.unpackAlignment = 1; n2.needsUpdate = true; return { n3, n2 };
 }
-export const STUDIO = { uEnvK: { value: 1 }, uKeyV: { value: new THREE.Vector3(-.45, .75, .55) }, uSeed: { value: 0 } };
+export const STUDIO = { uEnvK: { value: 1 }, uKeyV: { value: new THREE.Vector3(-.45, .75, .55) }, uSeed: { value: 0 }, /** 1 while the picture moves: one noise octave instead of three. */ uLive: { value: 0 } };
 const NOISE = /* glsl */`
-uniform mediump sampler3D uN3;uniform sampler2D uN2,uMap;uniform float uEnvK,uSpec;
+uniform mediump sampler3D uN3;uniform sampler2D uN2,uMap;uniform float uEnvK,uSpec,uLive;
 float vn(vec3 p){return texture(uN3,p/32.).r;}
-float fbm(vec3 p){return texture(uN3,p/32.).r*.55+texture(uN3,p*.0634+.22).g*.28+texture(uN3,p*.128+.11).r*.17;}
+float fbm(vec3 p){if(uLive>.5)return texture(uN3,p/32.).r*.55+.225;return texture(uN3,p/32.).r*.55+texture(uN3,p*.0634+.22).g*.28+texture(uN3,p*.128+.11).r*.17;}
 vec2 cell(vec2 p){return texture2D(uN2,p/16.).rg*1.4;}
 vec3 studio(vec3 d,float r){float s=mix(90.,2.2,sqrt(r)),g=mix(1.,.34,r);vec3 c=mix(vec3(.30,.27,.25),vec3(.74,.78,.80),smoothstep(-.55,.75,d.y));
  c+=g*(vec3(3.4)*pow(max(dot(d,vec3(-.40,.80,.45)),0.),s)+vec3(1.25,1.12,.95)*pow(max(dot(d,vec3(-.95,.18,.24)),0.),s*.6)+vec3(.85,.98,1.18)*pow(max(dot(d,vec3(.96,.22,-.1)),0.),s*.6));return c;}
@@ -82,7 +82,7 @@ export function tissue(o: TissueOptions): Tissue {
   if (o.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = o.polygonOffset; }
   const c = new THREE.Color(o.color), p = o.pattern ?? 'none';
   m.u = {
-    uN3: { value: tex.n3 }, uN2: { value: tex.n2 }, uMap: { value: o.map ?? white }, uPat: { value: PAT.indexOf(p) }, uAO: { value: o.vertexAO ? 1 : 0 }, uSpec: { value: o.env ?? 1 }, uEnvK: STUDIO.uEnvK, uKeyV: STUDIO.uKeyV, uSeed: STUDIO.uSeed, uEdge: { value: new THREE.Vector2(-999, -1000) },
+    uN3: { value: tex.n3 }, uN2: { value: tex.n2 }, uMap: { value: o.map ?? white }, uPat: { value: PAT.indexOf(p) }, uAO: { value: o.vertexAO ? 1 : 0 }, uSpec: { value: o.env ?? 1 }, uEnvK: STUDIO.uEnvK, uKeyV: STUDIO.uKeyV, uSeed: STUDIO.uSeed, uLive: STUDIO.uLive, uEdge: { value: new THREE.Vector2(-999, -1000) },
     uCol: { value: c }, uCol2: { value: new THREE.Color(o.color2 ?? o.color) }, uMix: { value: o.mix ?? .5 }, uScale: { value: o.scale ?? .6 },
     uBump: { value: o.bump ?? .03 }, uBumpScale: { value: o.bumpScale ?? 3 }, uSss: { value: o.sss ?? .25 }, uSssCol: { value: new THREE.Color(o.sssColor ?? '#c8553d') },
     uLen: { value: o.len ?? 10 }, uGlass: { value: o.glass ?? 0 }, uSel: { value: 0 }, uFade: { value: 1 }, uGrey: { value: 0 }, uDim: { value: 1 }, uNuc: { value: .5 }, uTend: { value: new THREE.Vector2(.0, .0) }, uAccent: ACCENT,

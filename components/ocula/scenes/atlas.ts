@@ -26,7 +26,7 @@ const main: StructureId[] = ['cornea', 'iris', 'lens', 'ciliary', 'sclera', 'cho
 
 export const create: SceneFactory = async (ctx, first) => {
   const map = await ctx.texture('/fundus/retina-wide.webp'), root = new THREE.Group(), rig = new THREE.Group(), globe = new THREE.Group(), orbit = new THREE.Group(), caps = new THREE.Group(); root.add(rig, caps); rig.add(globe, orbit);
-  const ps: Parts = {}; let built = '', orbitReady = false, orbitWait: Promise<void> | null = null, boneFull = false, secOn = false; const vis = new Map<string, Eased<{ f: number; x: number; y: number; z: number }>>(), plane = new THREE.Plane();
+  const ps: Parts = {}; let built = '', orbitReady = false, orbitWait: Promise<void> | null = null, bone: Promise<void> | null = null, turn = 0, secOn = false; const vis = new Map<string, Eased<{ f: number; x: number; y: number; z: number }>>(), plane = new THREE.Plane();
   const list = (v: unknown) => new Set(String(v).split(',').filter(Boolean)), inOrbit = (i: SceneInput) => i.params.ctx === 'orbit' || (i.selected !== null && ORBITAL.has(i.selected)) || [...list(i.params.iso)].some(x => ORBITAL.has(x));
   const full = (i: SceneInput) => i.params.vm === 'intact' || Boolean(i.params.sec) || (inOrbit(i) && i.params.vm !== 'exploded');
   const anterior = (i: SceneInput): E.AnteriorState => ({ ...E.ANTERIOR, pupilR: Number(i.params.pd) / 2, chamberDepth: Number(i.params.cd), lensThickness: E.EYE.lensThickness + (Number(i.params.age) - 35) * .012 });
@@ -45,7 +45,8 @@ export const create: SceneFactory = async (ctx, first) => {
   }
   let inOrbitNow = false;
   function loadOrbit() { return (orbitWait ??= ctx.mesh('orbit').then(g => { const skin = lidMaterial(); part(ps, orbit, 'orbital-bone').mesh(g.boneCut, tissue({ ...C.bone, vertexAO: true })); part(ps, orbit, 'orbital-fat').mesh(g.fat, tissue({ ...C.fat, vertexAO: true })); part(ps, orbit, 'upper-lid').mesh(g.upperLid, skin); part(ps, orbit, 'lower-lid').mesh(g.lowerLid, skin.clone() as Tissue === skin ? skin : lidMaterial()); const hair = () => tissue({ color: '#2a1d18', rough: .6, bump: 0 }); ps['upper-lid'].mesh(lashes(true), hair()); ps['lower-lid'].mesh(lashes(false), hair()); buildMuscles(orbit, ps); buildLacrimal(orbit, ps, g.gland); orbitReady = true; }).catch(e => { orbitWait = null; throw e; })); }
-  async function loadBone() { if (boneFull) return; boneFull = true; const g = await ctx.mesh('bone'), p = ps['orbital-bone'], m = p.mesh(g.bone, tissue({ ...C.bone, vertexAO: true })); m.name = 'full'; m.visible = false; }
+  const loadBone = () => (bone ??= buildBone());
+  async function buildBone() { const g = await ctx.mesh('bone'), p = ps['orbital-bone'], m = p.mesh(g.bone, tissue({ ...C.bone, vertexAO: true })); m.name = 'full'; m.visible = false; }
 
   function goals(i: SceneInput) {
     const orb = inOrbit(i), iso = list(i.params.iso), hid = list(i.params.hidden), peeled = new Set(PEEL.slice(0, Number(i.params.peel) + 1).flat()), sel = i.selected as StructureId | null, look = sel ? LOOK[sel] : undefined, vm = i.params.vm, spread = vm === 'exploded' ? Number(i.params.gap) : 0;
@@ -76,7 +77,7 @@ export const create: SceneFactory = async (ctx, first) => {
 
   const view = {
     async update(i: SceneInput) {
-      const orb = inOrbit(i); if (orb !== inOrbitNow) { inOrbitNow = orb; built = ''; } buildGlobe(i); if (orb && !orbitReady) await loadOrbit(); if (orb && i.params.vm === 'intact') await loadBone(); rig.scale.z = i.params.side === 'left' ? -1 : 1; if (secOn) secOn = false; goals(i); if (!i.params.sec) apply(i); else { for (const e of vis.values()) e.v = { ...e.to }; apply(i); } section(i);
+      const mine = ++turn, orb = inOrbit(i); if (orb !== inOrbitNow) { inOrbitNow = orb; built = ''; } buildGlobe(i); if (orb && !orbitReady) await loadOrbit(); if (orb && i.params.vm === 'intact') await loadBone(); if (mine !== turn) return; rig.scale.z = i.params.side === 'left' ? -1 : 1; if (secOn) secOn = false; goals(i); if (!i.params.sec) apply(i); else { for (const e of vis.values()) e.v = { ...e.to }; apply(i); } section(i);
     },
     panes: () => ({ panes: [{ root }] }),
     bounds: (i: SceneInput) => { if (i.params.vm === 'exploded') return box([-45, -26, -26], [56, 26, 26]); return inOrbit(i) ? box([-40, -24, -24], [18, 24, 24]) : box([-19, -13, -13], [13, 13, 13]); },

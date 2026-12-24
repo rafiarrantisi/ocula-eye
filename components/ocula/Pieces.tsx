@@ -8,21 +8,20 @@ import type { Strings } from './strings';
 export function IconButton({ label, keys, active, expanded, onClick, children, className = '', disabled }: { label: string; keys?: string; active?: boolean; expanded?: boolean; onClick: () => void; children: ReactNode; className?: string; disabled?: boolean }) {
   return <button type="button" className={`oc-ib ${className}`} aria-label={label} title={keys ? `${label} (${keys})` : label} aria-pressed={active} aria-expanded={expanded} onClick={onClick} disabled={disabled}>{children}</button>;
 }
-export function Controls({ defs, params, step, lang, set }: { defs: ControlDef[]; params: ParamValues; step: number; lang: TeachLang; set: (p: ParamValues) => void; }) {
+export function Controls({ specs, defs, params, step, lang, set }: { specs: SceneDef['params']; defs: ControlDef[]; params: ParamValues; step: number; lang: TeachLang; set: (p: ParamValues) => void; }) {
   return <>{defs.map((c, i) => {
     if (c.when && !c.when(params, step)) return null;
     const t = tr(c.label, lang);
     if (c.kind === 'action') return <button type="button" key={i} className="oc-act" onClick={() => set(c.run(params))}>{t}</button>;
     if (c.kind === 'toggle') return <button type="button" key={i} className="oc-tgl" aria-pressed={Boolean(params[c.param])} onClick={() => set({ [c.param]: !params[c.param] })}>{t}</button>;
-    if (c.kind === 'range') return <RangeControl key={i} def={c} label={t} value={Number(params[c.param])} lang={lang} set={set} />;
+    if (c.kind === 'range') return <RangeControl spec={specs[c.param]} key={i} def={c} label={t} value={Number(params[c.param])} lang={lang} set={set} />;
     const val = params[c.param], pick = (v: string) => { const o = c.options.find(x => String(x.value) === v)!; set({ [c.param]: o.value }); };
     if (c.kind === 'select') return <label key={i}><span className="nm">{t}</span><select value={String(val)} onChange={e => pick(e.target.value)}>{c.options.map(o => <option key={o.value} value={String(o.value)}>{tr(o.label, lang)}</option>)}</select></label>;
     return <div key={i} className="oc-seg" role="group" aria-label={t}>{c.options.map(o => <button type="button" key={o.value} aria-pressed={o.value === val} onClick={() => pick(String(o.value))}>{tr(o.label, lang)}</button>)}</div>;
   })}</>;
 }
-export const RangeSpecs: { current: SceneDef['params'] } = { current: {} };
-function RangeControl({ def, label, value, lang, set }: { def: Extract<ControlDef, { kind: 'range' }>; label: string; value: number; lang: TeachLang; set: (p: ParamValues) => void }) {
-  const spec = RangeSpecs.current[def.param]; if (spec?.kind !== 'number') return null; const p = (value - spec.min) / (spec.max - spec.min) * 100;
+function RangeControl({ spec, def, label, value, lang, set }: { spec: SceneDef['params'][string] | undefined; def: Extract<ControlDef, { kind: 'range' }>; label: string; value: number; lang: TeachLang; set: (p: ParamValues) => void }) {
+  if (spec?.kind !== 'number') return null; const p = (value - spec.min) / (spec.max - spec.min) * 100;
   return <label><span className="nm">{label}</span><input type="range" aria-label={label} min={spec.min} max={spec.max} step={spec.step} value={value} style={{ '--p': `${p}%` } as React.CSSProperties} onChange={e => set({ ...(def.set ?? {}), [def.param]: Number(e.target.value) })} /><output>{def.format ? def.format(value, lang) : value}</output></label>;
 }
 export function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) { return <details className="oc-fold" open={open}><summary>{title}<ChevronDown /></summary><div className="bd">{children}</div></details>; }

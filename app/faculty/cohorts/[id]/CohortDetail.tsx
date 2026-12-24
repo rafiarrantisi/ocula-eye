@@ -125,7 +125,7 @@ export default function CohortDetail({ cohortId }: { cohortId: string }) {
     <main className="lab-page">
       <DocHeader current="faculty" />
       <p className="lab-note"><a href="/faculty">← Fakultas</a></p>
-      <p className="lab-eyebrow">KOHORT</p>
+      <p className="lab-eyebrow">Kohort</p>
       <h1>{cohortId}</h1>
       {error && <p role="alert">{error}</p>}
       <h2 className="lab-h2">Impor peserta (CSV)</h2>

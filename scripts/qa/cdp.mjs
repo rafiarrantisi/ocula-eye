@@ -22,6 +22,8 @@ export async function launch({ width = 1366, height = 768, extraArgs = [] } = {}
   const profile = mkdtempSync(join(tmpdir(), 'ocula-qa-'));
   const port = 9300 + Math.floor(Math.random() * 500);
   const proc = spawn(exe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', ...(process.env.OCULA_SWIFTSHADER ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist']), `--window-size=${width},${height}`, ...extraArgs, 'about:blank'], { stdio: 'ignore' });
+  // never leave a browser behind when a run is interrupted or exceeds its time budget
+  const stop = () => { try { proc.kill(); } catch { /* gone */ } }; process.once('exit', stop); for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.once(sig, () => { stop(); process.exit(1); });
   let target;
   for (let i = 0; i < 60 && !target; i++) {
     await sleep(250);
@@ -44,7 +46,7 @@ export async function launch({ width = 1366, height = 768, extraArgs = [] } = {}
   });
   await send('Page.enable'); await send('Runtime.enable');
   const page = {
-    send, consoleErrors,
+    send, consoleErrors, on: (method, fn) => listeners.push(m => { if (m.method === method) fn(m.params); }),
     async viewport(w, h, mobile = false) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile }); },
     async goto(url, settleMs = 2500) {
       const loaded = new Promise(r => { const l = m => { if (m.method === 'Page.loadEventFired') { listeners.splice(listeners.indexOf(l), 1); r(); } }; listeners.push(l); });

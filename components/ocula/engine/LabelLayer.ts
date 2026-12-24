@@ -22,9 +22,11 @@ export class LabelLayer {
     for (const [k, it] of this.items) if (!keep.has(k)) { it.el.remove(); it.path.remove(); it.halo.remove(); it.dot.remove(); this.items.delete(k); }
     this.update(true);
   }
+  private lastMode = '';
   remeasure() { for (const it of this.items.values()) it.w = 0; }
   update(settle = false) {
-    const st = this.stage, { w: W, h: H } = st.size, ins = st.insets, list = [...this.items.values()]; if (!list.length) { return; }
+    this.root.classList.toggle('moving', !settle);
+    const st = this.stage, { w: W, h: H } = st.size, ins = st.insets, list = [...this.items.values()]; if (!list.length) { return; } if (st.mode !== this.lastMode) { this.lastMode = st.mode; this.remeasure(); }
     for (const it of list) if (!it.w) { it.el.style.display = ''; it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }
     const side = st.mode === 'side', panes = side ? 2 : 1, out: LabelOut[] = [], GUT = 12;
     for (let p = 0; p < panes; p++) {
@@ -41,13 +43,13 @@ export class LabelLayer {
     for (const [k, it] of this.items) {
       const o = live.get(k), on = !!o; if (on !== it.on) { it.on = on; for (const e of [it.el, it.path, it.halo, it.dot]) e.classList.toggle('on', on); if (on) it.x = NaN; } it.el.tabIndex = on ? 0 : -1; if (!o) continue;
       const e = settle || Number.isNaN(it.x) || st.reduced ? 1 : .35; it.x = Number.isNaN(it.x) ? o.x : it.x + (o.x - it.x) * e; it.y = e === 1 || Number.isNaN(it.y) ? o.y : it.y + (o.y - it.y) * e;
-      it.el.style.transform = `translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px)`; const ex = o.side === 'left' ? it.x + it.w + 5 : it.x - 5, ey = it.y + it.h / 2, kx = ex + (o.side === 'left' ? 12 : -12);
+      if (st.idsReady && settle) it.el.classList.toggle('over', st.covers(o.x, o.y, o.w, o.h)); it.el.style.transform = `translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px)`; const ex = o.side === 'left' ? it.x + it.w + 5 : it.x - 5, ey = it.y + it.h / 2, kx = ex + (o.side === 'left' ? 12 : -12);
       const d = `M${ex.toFixed(1)},${ey.toFixed(1)}L${kx.toFixed(1)},${ey.toFixed(1)}L${o.ax.toFixed(1)},${o.ay.toFixed(1)}`; it.path.setAttribute('d', d); it.halo.setAttribute('d', d); it.dot.setAttribute('cx', o.ax.toFixed(1)); it.dot.setAttribute('cy', o.ay.toFixed(1));
     }
   }
   /** Bottom of the scene heading; left-hand labels stay below it. */
   titleBottom = 0; /** Top of an inset in the lower left corner; 0 = none. */ floor = 0; uiLeft = 0; uiRight = 0;
   /** For QA: every shown label box and its anchor. */
-  report() { return [...this.items.values()].filter(i => i.on).map(i => ({ id: i.spec.id, pane: i.spec.pane ?? 0, x: i.x, y: i.y, w: i.w, h: i.h, ax: Number(i.dot.getAttribute('cx')), ay: Number(i.dot.getAttribute('cy')), pick: i.spec.pick })); }
+  report() { return [...this.items.values()].filter(i => i.on).map(i => ({ id: i.spec.id, pane: i.spec.pane ?? 0, x: i.x, y: i.y, w: i.el.offsetWidth, h: i.el.offsetHeight, ax: Number(i.dot.getAttribute('cx')), ay: Number(i.dot.getAttribute('cy')), pick: i.spec.pick })); }
   dispose() { this.svg.remove(); for (const i of this.items.values()) i.el.remove(); this.items.clear(); }
 }

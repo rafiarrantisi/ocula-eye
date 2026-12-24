@@ -6,7 +6,7 @@ export const def: SceneDef = {
   question: { id: "Mengapa kornea jernih?", en: "Why is the cornea clear?" },
   reveal: { id: "Stromanya teratur, tidak berpembuluh, dan endotel terus memompa cairan keluar.", en: "Its stroma is ordered, it has no vessels, and the endothelium keeps pumping fluid out." },
   misconception: { id: "Endotel bukan pelapis pasif: tanpa pompanya, stroma membengkak dan keruh.", en: "The endothelium is not a passive lining: without its pump the stroma swells and clouds." },
-  representation: 'schematic', cue: { id: "Skema mikroanatomi. Urutan lapisan benar; ketebalan, jumlah, dan ukuran sel diubah agar semuanya terlihat dalam satu gambar. Stroma sebenarnya mengisi sekitar 90% tebal kornea dan dipotong di sini.", en: "Microanatomy schematic. Layer order is correct; thickness, number and size of cells are altered so everything fits in one view. The stroma really makes up about 90% of corneal thickness and is shortened here." },
+  representation: 'schematic', cue: { id: "Skema mikroanatomi. Urutan lapisan benar; ketebalan, jumlah, dan ukuran sel diubah agar semuanya terlihat dalam satu gambar. Stroma sebenarnya mengisi hampir 90% tebal kornea dan dipotong di sini.", en: "Microanatomy schematic. Layer order is correct; thickness, number and size of cells are altered so everything fits in one view. The stroma really makes up almost 90% of corneal thickness and is shortened here." },
   params: {},
 
   steps: [

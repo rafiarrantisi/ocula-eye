@@ -100,15 +100,16 @@ async function corneaDisease(ctx: SceneCtx): Promise<Sub> {
 
 const MAKE = [poag, pacg, cataract, dr, amd, rd, corneaDisease];
 export const create: SceneFactory = async ctx => {
-  const subs = new Map<number, Sub>(); let cur: Sub | null = null; 
+  const subs = new Map<number, Promise<Sub>>(), built = new Set<Sub>(); let cur: Sub | null = null, turn = 0;
   return {
     overlay: true,
-    async update(i) { if (!subs.has(i.step)) subs.set(i.step, await MAKE[i.step](ctx)); cur = subs.get(i.step)!; cur.update?.(i); },
+    // built once per step; a slower earlier step must not replace the one asked for last
+    async update(i) { const mine = ++turn; let p = subs.get(i.step); if (!p) { p = Promise.resolve(MAKE[i.step](ctx)); subs.set(i.step, p); } const s = await p; built.add(s); if (mine !== turn) return; cur = s; cur.update?.(i); },
     panes: i => (i.params.cmp === 'single' ? { panes: [cur!.panes[1]] } : { panes: cur!.panes, mode: i.params.cmp === 'wipe' ? 'wipe' : 'side' }),
     fit: i => ({ ...cur!.fit(i), key: `${i.step}:${i.params.cmp}:${i.step === 2 ? i.params.cat : ''}` }), bounds: () => cur!.bounds,
     labels: i => { const all = cur!.labels(i); return i.params.cmp === 'single' ? all.filter(l => l.pane === 1).map(l => ({ ...l, pane: undefined })) : all; },
     tick: dt => cur?.tick?.(dt) ?? false, overlayTick: dt => cur?.flow?.(dt) ?? false,
-    dispose() { for (const s of subs.values()) for (const p of s.panes) p.root.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); },
+    dispose() { for (const s of built) for (const p of s.panes) p.root.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); },
   };
 };
 void tube;

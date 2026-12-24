@@ -129,7 +129,7 @@ function LabRunnerInner({ releaseId, releaseVersion, caseEntry, demoMode }: Runn
       const sess = await api('/api/preview-session', { method: 'POST', body: JSON.stringify({}) });
       if (sess.status !== 201) {
         if (!cancelled) {
-          setFatal('Sesi tidak tersedia (server butuh penyimpanan demo atau database).');
+          setFatal('Latihan belum dapat dibuka di versi ini, karena jawaban peserta perlu disimpan di server.');
           setPhase('failed');
         }
         return;
@@ -140,7 +140,7 @@ function LabRunnerInner({ releaseId, releaseVersion, caseEntry, demoMode }: Runn
       }, idemKey)) as { status: number; body: { attemptId?: string; revision?: number } };
       if (created.status !== 201 || !created.body.attemptId) {
         if (!cancelled) {
-          setFatal('Gagal membuka attempt.');
+          setFatal('Latihan gagal dibuka. Coba muat ulang halaman.');
           setPhase('failed');
         }
         return;
@@ -294,7 +294,7 @@ function LabRunnerInner({ releaseId, releaseVersion, caseEntry, demoMode }: Runn
     <main className="lab-case">
       {demoMode && (
         <p className="lab-note lab-demo" role="status">
-          Mode demo lokal: data sintetis, tersimpan di file lokal. Bukan data klinis.
+          Mode contoh: ilustrasi sintetis, bukan data klinis.
         </p>
       )}
       <p className="lab-note"><a href="/lab">← Daftar kasus</a></p>

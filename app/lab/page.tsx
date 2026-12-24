@@ -19,47 +19,47 @@ async function loadManifest(): Promise<{ releaseId: string; version: string; cas
   }
 }
 
+function CaseRow({ href, children }: { href?: string; children: React.ReactNode }) {
+  return href ? <a href={href}>{children}</a> : <div className="lab-row">{children}</div>;
+}
+
+const TASK: Record<string, string> = { localization: 'Tandai lokasi', grade: 'Tentukan derajat', feature: 'Kenali temuan' };
+
 export default async function LabHome() {
   const manifest = await loadManifest();
   const demo = process.env.LAB_DEMO_STORE === '1';
   return (
     <main className="lab-page">
       <DocHeader current="lab" />
-      <p className="lab-eyebrow">OCULA · LAB LATIHAN</p>
       <h1>Latihan interpretasi fundus</h1>
       <p className="lab-note">
-        Seluruh kasus di bawah ini <strong>sintetis</strong> (dibuat oleh generator lokal untuk uji alur:
-        anotasi → kirim → umpan balik). Bukan citra klinis, bukan data pasien, dan tidak menggantikan 12 kasus
-        review yang menjadi target rilis.
+        Tandai temuan pada gambar fundus, kirim jawaban, lalu baca umpan baliknya. Semua gambar di sini
+        <strong> ilustrasi sintetis</strong>, bukan foto pasien, dan belum ditelaah dokter spesialis mata.
       </p>
       {!demo && (
         <p className="lab-note lab-warn" role="status">
-          Mode demo lokal belum aktif di server ini. Latihan butuh penyimpanan demo (LAB_DEMO_STORE=1) atau
-          database yang dikonfigurasi.
+          Latihan belum dapat dibuka di versi ini, karena jawaban peserta perlu disimpan di server.
         </p>
       )}
       {!manifest ? (
         <p className="lab-note" role="status">
-          Paket demo belum digenerate. Jalankan <code>node scripts/imaging/demo-pack.mjs</code> di repo lalu muat ulang.
+          Kasus latihan belum tersedia.
         </p>
       ) : (
         <>
-          <p className="lab-note">
-            Paket <code>{manifest.releaseId}</code> v{manifest.version} · {manifest.cases.length} kasus.
-          </p>
           <ol className="lab-list">
             {manifest.cases.map((c, i) => (
               <li key={c.caseId}>
-                <a href={`/lab/${c.caseId}`}>
+                <CaseRow href={demo ? `/lab/${c.caseId}` : undefined}>
                   <strong>{i + 1}. {c.title}</strong>
-                  <span>{c.tasks.map((t) => t.kind).join(' + ')}</span>
-                </a>
+                  <span>{c.tasks.map((t) => TASK[t.kind] ?? t.kind).join(', ')}</span>
+                </CaseRow>
               </li>
             ))}
           </ol>
         </>
       )}
-      <p className="lab-note"><a href="/">← Kembali ke atlas</a></p>
+      <p className="lab-note"><a href="/">Kembali ke atlas</a></p>
     </main>
   );
 }
