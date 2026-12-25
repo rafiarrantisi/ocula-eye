@@ -334,6 +334,11 @@ def do_disc(o):
             img = mix(img, (.45, .04, .04), L.a)
         save(f'{o}/{tag}.webp', grade(img), q=86)
 
+def do_bare(o):
+    """Peripapillary retina without vessels or disc: the ground on which the 3D optic disc is modelled."""
+    P = Plate(1024, DISC, 3.2); img = background(P, tess=.8); e = np.hypot((P.X-DISC[0])/DISC_R[0], (P.Y-DISC[1])/DISC_R[1])
+    img = mix(img, (.90, .52, .32), .30*np.exp(-np.clip(e-1, 0, 9)**2/.02)); save(f'{o}/disc-bare.webp', grade(img), q=80)
+
 if __name__ == '__main__':
     o = sys.argv[1]; os.makedirs(o, exist_ok=True); names = sys.argv[2:] or ['wide', 'macula', 'dr', 'amd', 'rd', 'disc']
     for n in names: globals()['do_'+n](o)

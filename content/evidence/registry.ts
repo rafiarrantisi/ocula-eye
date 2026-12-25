@@ -10,7 +10,9 @@ import { glaucomaTopic } from './topics/glaucoma.ts';
 import { perceptionTopic } from './topics/perception.ts';
 import { flowTopic } from './topics/flow.ts';
 import { dynamicsTopic } from './topics/dynamics.ts';
+import { retinaTopic } from './topics/retina.ts';
+import { entopticTopic } from './topics/entoptic.ts';
 
 // Single registry composed from topic files. Bump the version whenever a claim
 // is added, removed or reworded; exports in docs/ocula are regenerated from it.
-export const evidenceRegistry = composeRegistry('ocula-evidence', '0.7.0', [corneaTopic, anatomyTopic, opticsTopic, physiologyTopic, clinicalTopic, neuroTopic, geometryTopic, glaucomaTopic, perceptionTopic, flowTopic, dynamicsTopic]);
+export const evidenceRegistry = composeRegistry('ocula-evidence', '0.7.0', [corneaTopic, anatomyTopic, opticsTopic, physiologyTopic, clinicalTopic, neuroTopic, geometryTopic, glaucomaTopic, perceptionTopic, flowTopic, dynamicsTopic, retinaTopic, entopticTopic]);

@@ -22,7 +22,7 @@ const SAVED = 'ocula-bookmarks', THEME = 'ocula-theme', MODES: LabelMode[] = ['m
 interface Saved { title: string; search: string; path?: string }
 const shapeOf = (d: SceneDef): SceneShape => ({ id: d.id, steps: d.steps.length, params: d.params, stepSets: d.steps.map(s => s.set ?? {}) });
 type Extras = { Inset?: ComponentType<ExtraProps>; Panel?: ComponentType<ExtraProps>; about?: (p: Pick<ExtraProps, 'input'>) => { title: string; sub?: string; lead: string; folds: { title: string; text: string }[]; claims: string[] } | null; known?: readonly string[]; /** Parameters implied by a selection. */ onSelect?: (id: string | null) => ParamValues };
-const extrasOf: Record<string, () => Promise<{ default: Extras }>> = { atlas: () => import('./extras/atlas'), 'visual-pathway': () => import('./extras/fields'), imaging: () => import('./extras/fields') };
+const extrasOf: Record<string, () => Promise<{ default: Extras }>> = { atlas: () => import('./extras/atlas'), 'visual-pathway': () => import('./extras/fields'), imaging: () => import('./extras/fields'), glaucoma: () => import('./extras/glaucoma'), 'patient-view': () => import('./extras/perception'), 'retinal-flow': () => import('./extras/flow'), 'pupil-dynamics': () => import('./extras/dynamics'), 'eye-movement': () => import('./extras/dynamics'), 'live-retina': () => import('./extras/retina'), 'own-eyes': () => import('./extras/own') };
 interface Live { topic: Topic; def: SceneDef; extras: Extras; state: TeachState; lecture: { id: string; pos: number } | null }
 
 /** Native history calls: the framework wraps history on the window object and would turn a topic change into a page load. */

@@ -16,6 +16,8 @@ export const TOPICS: Topic[] = [
   { id: 'retinal-flow', group: 'living', title: { id: 'Peredaran retina', en: 'Retinal circulation' }, def: () => import('../../content/scenes/retinal-flow'), view: () => import('./scenes/retinal-flow') },
   { id: 'pupil-dynamics', group: 'living', title: { id: 'Pupil menurut waktu', en: 'The pupil in time' }, def: () => import('../../content/scenes/pupil-dynamics'), view: () => import('./scenes/pupil-dynamics') },
   { id: 'eye-movement', group: 'living', title: { id: 'Gerak mata', en: 'Eye movements' }, def: () => import('../../content/scenes/eye-movement'), view: () => import('./scenes/eye-movement') },
+  { id: 'live-retina', group: 'living', title: { id: 'Retina yang merespons', en: 'The responding retina' }, def: () => import('../../content/scenes/live-retina'), view: () => import('./scenes/live-retina') },
+  { id: 'own-eyes', group: 'living', title: { id: 'Buktikan di mata sendiri', en: 'Try it on your own eyes' }, def: () => import('../../content/scenes/own-eyes'), view: () => import('./scenes/own-eyes') },
   { id: 'atlas', group: 'anatomy', title: { id: 'Orbita', en: 'Orbit' }, search: '?p.ctx=orbit&v=1', poster: 'orbit', def: () => import('../../content/scenes/atlas'), view: () => import('./scenes/atlas') },
   { id: 'pupil-block', group: 'clinical', title: { id: 'Blok pupil', en: 'Pupillary block' }, def: () => import('../../content/scenes/pupil-block'), view: () => import('./scenes/pupil-block') },
   { id: 'pathology', group: 'clinical', title: { id: 'Patologi', en: 'Pathology' }, def: () => import('../../content/scenes/pathology'), view: () => import('./scenes/pathology') },

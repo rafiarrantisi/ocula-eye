@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // micro-relief + a cheap subsurface term, with optional histological patterns
 // for cut faces. Distances are in the object's own units (mm for anatomy).
 
-export type Pattern = 'none' | 'cornea' | 'lamella' | 'sclera' | 'choroid' | 'retina' | 'ciliary' | 'iris' | 'irisCut' | 'lensCut' | 'muscle' | 'nerve' | 'bone' | 'spongy' | 'epithelium' | 'texture' | 'gyrus' | 'limbus' | 'detached' | 'opacity' | 'skin';
+export type Pattern = 'none' | 'cornea' | 'lamella' | 'sclera' | 'choroid' | 'retina' | 'ciliary' | 'iris' | 'irisCut' | 'lensCut' | 'muscle' | 'nerve' | 'bone' | 'spongy' | 'epithelium' | 'texture' | 'gyrus' | 'limbus' | 'detached' | 'opacity' | 'skin' | 'disc';
 export interface TissueOptions {
   color: string; color2?: string; mix?: number; scale?: number; bump?: number; bumpScale?: number;
   rough?: number; sss?: number; sssColor?: string; pattern?: Pattern; opacity?: number; map?: THREE.Texture | null;
@@ -38,6 +38,10 @@ const PATTERN: Record<Pattern, string> = {
   bone: `float pores=smoothstep(.18,.0,cell(vP.xy*1.7+vP.z*.7).x);col*=1.-.22*pores;hgt-=pores*.5;`,
   skin: `float se=length(vec2(vP.y/17.5,(vP.z+.8)/20.5));float sh2=fract(52.9829189*fract(dot(gl_FragCoord.xy+uSeed*5.588238,vec2(.06711056,.00583715))));if(1.-smoothstep(.66,.93,se)<sh2)discard;col=mix(col,vec3(.80,.50,.42),.35*(1.-smoothstep(.0,1.4,abs(vP.y))));`,
   gyrus: `col*=.55+.6*vAO.x;`,
+  // optic disc: vAO.x > 0 rim, < 0 nerve-fibre sheen around the disc; vAO.y cup; vAO.z how far the lamina is laid bare
+  disc: `col=texture2D(uMap,vUvT).rgb;float an=atan(vP.y,vP.x),rd=length(vP.xy),s1=vn(vec3(cos(an)*9.,sin(an)*9.,rd*.7)),s2=vn(vec3(cos(an)*31.,sin(an)*31.,rd*1.3));float sh=max(0.,-vAO.x);
+   col*=1.+sh*(.10+.62*s1*s2);col+=vec3(.10,.085,.05)*sh*(.2+1.1*s1);col*=vec3(.74,.68,.60);hgt+=(s1*.7+s2*.5)*sh*.35;vec3 rc=mix(vec3(.70,.27,.13),vec3(.80,.42,.22),smoothstep(-.1,.85,-vP.x));rc*=.90+.20*s2;col=mix(col,rc,smoothstep(0.,1.,max(0.,vAO.x)));
+   float po=smoothstep(.20,.06,cell(vP.xy*vec2(8.4,7.2)+3.).x);vec3 cp=vec3(1.02,.86,.62)*(1.-.62*po*vAO.z);col=mix(col,cp,vAO.y);hgt-=po*vAO.z*vAO.y*.8;`,
   detached: `col=texture2D(uMap,vUvT).rgb;float lm=dot(col,vec3(.4,.45,.15));vec3 gy=vec3(.93,.84,.77)*(.62+1.5*lm);col=mix(col,gy,vAO.x*.88);if(vAO.y>.5)discard;`,
   opacity: `float n1=fbm(vP*uLen);col=mix(uCol,uCol2,n1);`,
   limbus: `limb=smoothstep(.86,.985,vUvT.x+.012*vn(vec3(vUvT.y*40.,1.,1.)));col=mix(col,vec3(.90,.865,.82),limb);`,
@@ -90,9 +94,9 @@ export function tissue(o: TissueOptions): Tissue {
   };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 color;varying vec3 vP;varying vec2 vUvT;varying vec2 vAO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vUvT=uv;vAO=color.rg;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 color;varying vec3 vP;varying vec2 vUvT;varying vec3 vAO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vUvT=uv;vAO=color.rgb;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vP;varying vec2 vUvT;varying vec2 vAO;uniform int uPat;uniform float uSeed;uniform vec2 uEdge;uniform float uAO;uniform vec3 uKeyV,uCol,uCol2,uSssCol,uAccent,uIrisA,uIrisB,uIrisC;uniform float uMix,uScale,uBump,uBumpScale,uSss,uLen,uGlass,uSel,uFade,uGrey,uDim,uNuc;uniform vec2 uTend;float gH=0.;float limb=0.;${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vP;varying vec2 vUvT;varying vec3 vAO;uniform int uPat;uniform float uSeed;uniform vec2 uEdge;uniform float uAO;uniform vec3 uKeyV,uCol,uCol2,uSssCol,uAccent,uIrisA,uIrisB,uIrisC;uniform float uMix,uScale,uBump,uBumpScale,uSss,uLen,uGlass,uSel,uFade,uGrey,uDim,uNuc;uniform vec2 uTend;float gH=0.;float limb=0.;${NOISE}`)
       .replace('#include <map_fragment>', `
         if(vP.x<uEdge.x){float th=fract(52.9829189*fract(dot(gl_FragCoord.xy+uSeed*5.588238,vec2(.06711056,.00583715))));if(smoothstep(uEdge.y,uEdge.x,vP.x)<th)discard;}
         vec3 col=uCol;float hgt=0.;float mot=fbm(vP*uScale);
