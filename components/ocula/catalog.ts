@@ -5,11 +5,17 @@ import type { SceneFactory } from './engine/host';
 // when it is opened (or when its card is hovered), never with the first page.
 export interface Topic { id: string; group: Group; title: L10n; def: () => Promise<{ default: SceneDef }>; view: () => Promise<{ create: SceneFactory }>; /** Opens the topic in a specific state. */ search?: string; poster?: string }
 export const GROUPS: { id: Group; title: L10n }[] = [
+  { id: 'living', title: { id: 'Mata hidup', en: 'Living eye' } },
   { id: 'anatomy', title: { id: 'Anatomi', en: 'Anatomy' } }, { id: 'micro', title: { id: 'Mikroanatomi', en: 'Microanatomy' } }, { id: 'optics', title: { id: 'Optik', en: 'Optics' } },
   { id: 'physiology', title: { id: 'Fisiologi', en: 'Physiology' } }, { id: 'clinical', title: { id: 'Klinis', en: 'Clinical' } }, { id: 'neuro', title: { id: 'Neuro-oftalmologi', en: 'Neuro-ophthalmology' } },
 ];
 export const TOPICS: Topic[] = [
   { id: 'atlas', group: 'anatomy', title: { id: 'Bola mata', en: 'Globe' }, def: () => import('../../content/scenes/atlas'), view: () => import('./scenes/atlas') },
+  { id: 'glaucoma', group: 'living', title: { id: 'Glaukoma', en: 'Glaucoma' }, def: () => import('../../content/scenes/glaucoma'), view: () => import('./scenes/glaucoma') },
+  { id: 'patient-view', group: 'living', title: { id: 'Lewat mata pasien', en: 'Through the patient’s eyes' }, def: () => import('../../content/scenes/patient-view'), view: () => import('./scenes/patient-view') },
+  { id: 'retinal-flow', group: 'living', title: { id: 'Peredaran retina', en: 'Retinal circulation' }, def: () => import('../../content/scenes/retinal-flow'), view: () => import('./scenes/retinal-flow') },
+  { id: 'pupil-dynamics', group: 'living', title: { id: 'Pupil menurut waktu', en: 'The pupil in time' }, def: () => import('../../content/scenes/pupil-dynamics'), view: () => import('./scenes/pupil-dynamics') },
+  { id: 'eye-movement', group: 'living', title: { id: 'Gerak mata', en: 'Eye movements' }, def: () => import('../../content/scenes/eye-movement'), view: () => import('./scenes/eye-movement') },
   { id: 'atlas', group: 'anatomy', title: { id: 'Orbita', en: 'Orbit' }, search: '?p.ctx=orbit&v=1', poster: 'orbit', def: () => import('../../content/scenes/atlas'), view: () => import('./scenes/atlas') },
   { id: 'pupil-block', group: 'clinical', title: { id: 'Blok pupil', en: 'Pupillary block' }, def: () => import('../../content/scenes/pupil-block'), view: () => import('./scenes/pupil-block') },
   { id: 'pathology', group: 'clinical', title: { id: 'Patologi', en: 'Pathology' }, def: () => import('../../content/scenes/pathology'), view: () => import('./scenes/pathology') },

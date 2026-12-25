@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { V3 } from './geometry';
+import type { PointerInput } from './host';
 import { STUDIO } from './materials';
 
 // The single WebGL stage every Ocula topic is shown on. Rendering is on demand:
@@ -26,6 +27,8 @@ export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(22, 1, 1, 4000);
   controls: OrbitControls; panes: Pane[] = []; mode: PaneMode = 'single'; wipe = .5;
   key = new THREE.DirectionalLight('#fff4e6', 2.15); dome = new THREE.DirectionalLight('#eaf2ff', 1.0); rim = new THREE.DirectionalLight('#dfeaff', .8);
+  /** Offers pointer gestures to the subject first; true = taken, the camera ignores it. */
+  onPointer?: (e: PointerInput) => boolean; private grabbed = false;
   onPose?: (p: CameraPose, user: boolean) => void; onPick?: (id: string | null) => void; onHover?: (id: string | null) => void; onFrame?: () => void; onIdle?: () => void;
   /** Return true while something in the scene is still changing. */
   tick?: (dt: number, now: number) => boolean; overlayTick?: (dt: number, now: number) => boolean;
@@ -47,6 +50,7 @@ export class Stage {
     for (const l of [this.key, this.dome]) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.autoUpdate = false; l.shadow.bias = -.0006; l.shadow.radius = 2.2; }
     for (const l of [this.key, this.dome, this.rim]) { l.layers.enableAll(); this.scene.add(l, l.target); }
     this.camera.layers.enable(LIVE); this.camera.layers.enable(OVER);
+    this.pointerFirst(canvas);
     this.controls = new OrbitControls(this.camera, canvas); const c = this.controls; c.enableDamping = true; c.dampingFactor = .085; c.rotateSpeed = .75; c.zoomSpeed = .8; c.panSpeed = .9; c.zoomToCursor = true;
     c.addEventListener('start', () => { this.tween = null; this.free = true; this.wake(); }); c.addEventListener('change', () => { this.stillAt = performance.now(); this.dirty = true; this.wake(); });
     c.addEventListener('end', () => this.onPose?.(this.pose(), true));
@@ -58,6 +62,14 @@ export class Stage {
     canvas.addEventListener('pointerup', e => { const d = this.down; this.down = null; if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) this.click(e.clientX, e.clientY); });
     canvas.addEventListener('pointermove', e => { if (!this.down && e.pointerType === 'mouse') this.onHover?.(this.pickAt(e.clientX, e.clientY)); }); canvas.addEventListener('pointerleave', () => this.onHover?.(null));
     canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { this.touch(true); });
+  }
+
+  /** Capture-phase listeners so a scene can claim a drag before the orbit controls see it. */
+  private pointerFirst(canvas: HTMLCanvasElement) {
+    const ray = new THREE.Raycaster(), send = (phase: PointerInput['phase'], e: PointerEvent) => { if (!this.onPointer) return false; const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, side = this.mode === 'side', W = this.paneW(), pane = side && x - this.region.l > W ? 1 : 0; if (side) this.paneOffset(pane); this.camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(((x - (side ? this.region.l + pane * W : 0)) / W) * 2 - 1, 1 - (y / this.size.h) * 2), this.camera); const out = { phase, x, y, ray: ray.ray.clone(), pane }; if (side) this.paneOffset(0); return this.onPointer(out); };
+    canvas.addEventListener('pointerdown', e => { if (e.button !== 0 || !e.isPrimary) return; if (send('down', e)) { this.grabbed = true; canvas.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); } }, true);
+    canvas.addEventListener('pointermove', e => { if (this.grabbed) { send('move', e); e.stopImmediatePropagation(); } else if (!e.buttons) send('hover', e); }, true);
+    const up = (e: PointerEvent) => { if (!this.grabbed) return; this.grabbed = false; send('up', e); e.stopImmediatePropagation(); }; canvas.addEventListener('pointerup', up, true); canvas.addEventListener('pointercancel', up, true); canvas.addEventListener('pointerleave', e => { if (!this.grabbed) send('leave', e); }, true);
   }
 
   /* ── content ── */

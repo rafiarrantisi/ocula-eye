@@ -10,6 +10,8 @@ export interface SceneInput {
   revealed: boolean;
 }
 export interface SceneCtx { stage: Stage; texture(url: string, o?: { data?: boolean }): Promise<THREE.Texture>; mesh(name: string): Promise<Record<string, THREE.BufferGeometry>>; relabel(): void; reduced: boolean; theme(): 'light' | 'dark' }
+/** Direct manipulation of the model. x, y are stage pixels; `ray` is in world space for the pane under the pointer. */
+export interface PointerInput { phase: 'hover' | 'down' | 'move' | 'up' | 'leave'; x: number; y: number; ray: THREE.Ray; pane: number }
 export interface SceneView {
   update(i: SceneInput, prev: SceneInput | null): void | Promise<void>;
   panes(i: SceneInput): { panes: Pane[]; mode?: PaneMode };
@@ -19,6 +21,12 @@ export interface SceneView {
   tick?(dt: number, i: SceneInput): boolean;
   overlayTick?(dt: number, i: SceneInput): boolean;
   overlay?: boolean;
+  /** One-off events from `trigger` controls. */
+  trigger?(name: string, i: SceneInput): void;
+  /** Return true on 'down' to take the gesture (the camera stays put), or parameter changes to apply. */
+  pointer?(e: PointerInput, i: SceneInput): boolean | ParamValues | void;
+  /** Cursor while nothing pickable is under the pointer. */
+  cursor?: string;
   dispose?(): void;
 }
 export type SceneFactory = (ctx: SceneCtx, i: SceneInput) => Promise<SceneView>;
@@ -47,14 +55,15 @@ async function loadMesh(name: string): Promise<Record<string, THREE.BufferGeomet
 
 export class SceneHost {
   stage: Stage; labels: LabelLayer; view: SceneView | null = null; private input: SceneInput | null = null; private key = ''; private token = 0; private textures = new Set<THREE.Texture>(); private boxPts: THREE.Vector3[] = [];
-  onSelect?: (id: string | null) => void; onReady?: (id: string) => void; onPose?: (p: CameraPose) => void; id = '';
+  onSelect?: (id: string | null) => void; onParams?: (p: ParamValues) => void; onReady?: (id: string) => void; onPose?: (p: CameraPose) => void; id = '';
   /** True while a step's picture is still being built. */
   busy = false;
   /** Opens an app link without reloading (set by the shell; also used by visual QA). */
   open?: (path: string, search: string) => void;
   constructor(canvas: HTMLCanvasElement, host: HTMLElement, private layer: HTMLElement) {
     this.stage = new Stage(canvas, host); const s = this.stage; s.prewarm([tissue({ color: '#fff' }), tissue({ color: '#fff', double: true })]); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; this.labels = new LabelLayer(layer, s); this.labels.body = () => this.body(); this.labels.onSelect = id => this.onSelect?.(id);
-    s.onPick = id => this.onSelect?.(id); s.onFrame = () => this.labels.update(); s.onIdle = () => this.labels.update(true); s.onHover = id => { canvas.style.cursor = id ? 'pointer' : 'grab'; }; s.onPose = (p, user) => { if (user) this.onPose?.(p); };
+    s.onPick = id => this.onSelect?.(id); s.onFrame = () => this.labels.update(); s.onIdle = () => this.labels.update(true); s.onHover = id => { canvas.style.cursor = this.view?.cursor ?? (id ? 'pointer' : 'grab'); };
+    s.onPointer = e => { if (!this.input || !this.view?.pointer) return false; const r = this.view.pointer(e, this.input); if (r && typeof r === 'object') { this.onParams?.(r); return true; } return r === true; }; s.onPose = (p, user) => { if (user) this.onPose?.(p); };
     s.tick = dt => { const m = this.view?.tick?.(dt, this.input!) ?? false; if (m && this.input) { s.setBounds(this.view!.bounds(this.input)); } return m; }; s.overlayTick = dt => (this.input?.playing !== false && this.view?.overlayTick?.(dt, this.input!)) || false;
   }
   theme: 'light' | 'dark' = 'light';
@@ -81,6 +90,8 @@ export class SceneHost {
     const { panes, mode } = v.panes(input); this.stage.setPanes(panes, mode); this.stage.setBounds(v.bounds(input)); const f = v.fit(input); this.boxPts = f.points; this.layer.parentElement?.style.setProperty('--outer', f.gutter === 'left' ? '1' : '-1'); if (f.key !== this.key) { this.key = f.key; this.stage.fit(f, prev ? 900 : 0); }
     this.labels.set(v.labels(input), input.labels, input.selected); this.stage.touch(true);
   }
+  /** Runs a one-off event of the current simulation. */
+  trigger(name: string) { if (this.view?.trigger && this.input) { this.view.trigger(name, this.input); this.stage.touch(); } }
   recentre() { if (this.view && this.input) { const f = this.view.fit(this.input); this.boxPts = f.points; this.stage.fit(f, 700); } }
   private body() { let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const p of this.boxPts) { const q = this.stage.project(p, 0); l = Math.min(l, q.x); r = Math.max(r, q.x); t = Math.min(t, q.y); b = Math.max(b, q.y); } return { left: l, right: r, top: t, bottom: b }; }
   dispose() { this.token++; this.stage.disposeShown(); this.view?.dispose?.(); this.textures.forEach(t => t.dispose()); this.labels.dispose(); this.stage.dispose(); }

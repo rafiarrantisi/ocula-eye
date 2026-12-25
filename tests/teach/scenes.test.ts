@@ -109,7 +109,8 @@ describe('unified app contract', () => {
   });
   it('every declarative control points at a declared parameter with matching options', () => {
     for (const s of allScenes) for (const c of s.controls ?? []) {
-      if (c.kind === 'action') continue;
+      if (c.kind === 'action' || c.kind === 'trigger') continue;
+      if (c.kind === 'link') { const to = c.to(defaultState(shapes.find(x => x.id === s.id)!).params, 0), target = shapes.find(x => x.id === to.scene); expect(target, `${s.id} links to ${to.scene}`).toBeDefined(); for (const [k, v] of Object.entries(to.params)) expect(coerceParam(target!.params[k], typeof v === 'boolean' ? (v ? '1' : '0') : String(v)), `${s.id} → ${to.scene}.${k}`).toEqual(v); continue; }
       const spec = s.params[c.param]; expect(spec, `${s.id}.${c.param}`).toBeDefined();
       if (c.kind === 'range') expect(spec.kind).toBe('number');
       if (c.kind === 'toggle') expect(spec.kind).toBe('bool');

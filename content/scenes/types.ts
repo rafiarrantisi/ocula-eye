@@ -17,14 +17,18 @@ export interface StepDef {
   set?: ParamValues;
 }
 export type Representation = 'anatomical' | 'schematic' | 'quantitative-model' | 'qualitative-animation' | 'synthetic-image' | 'geometric-section';
-export type Group = 'anatomy' | 'micro' | 'optics' | 'physiology' | 'clinical' | 'neuro';
+export type Group = 'living' | 'anatomy' | 'micro' | 'optics' | 'physiology' | 'clinical' | 'neuro';
 
 type When = (p: ParamValues, step: number) => boolean;
 export type ControlDef =
   | { kind: 'range'; param: string; label: L10n; format?: (v: number, lang: TeachLang) => string; when?: When; set?: ParamValues }
   | { kind: 'segment' | 'select'; param: string; label: L10n; options: { value: string | number; label: L10n }[]; when?: When }
   | { kind: 'toggle'; param: string; label: L10n; when?: When }
-  | { kind: 'action'; label: L10n; run: (p: ParamValues) => ParamValues; when?: When };
+  | { kind: 'action'; label: L10n; run: (p: ParamValues) => ParamValues; when?: When }
+  /** Fires a one-off event in the running simulation (inject dye, flash a light); never stored in the URL. */
+  | { kind: 'trigger'; name: string; label: L10n; when?: When }
+  /** Opens another topic with the same physiological state, e.g. this eye's damage seen through the patient's eyes. */
+  | { kind: 'link'; label: L10n; to: (p: ParamValues, step: number) => { scene: string; step?: number; params: ParamValues }; when?: When };
 export interface Readout { label: L10n; value: string; tone?: 'main' | 'warn' }
 
 export interface SceneDef {
