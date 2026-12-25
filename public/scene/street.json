@@ -1,0 +1,143 @@
+{
+ "version": 1,
+ "camera": {
+  "hfov": 64,
+  "aspect": 1.7777777777777777,
+  "pitch": -4,
+  "eyeHeight": 1.32
+ },
+ "encoding": "value = sRGB_OETF(L/(1+L)); clamp L/(1+L) to 0.991 when inverting",
+ "exposure": {
+  "day": 0.00013,
+  "night": 0.16,
+  "unit": "L = luminance in cd/m2 (scene assumptions, not measurements) x exposure"
+ },
+ "depth": {
+  "file": "street-depth.webp",
+  "max": 2.5,
+  "unit": "dioptre"
+ },
+ "veil": {
+  "size": [
+   256,
+   144
+  ],
+  "encoding": "veil(s=1) = vmax * value^4, same units as L; use linear filtering on the decoded value",
+  "day": 0.019661,
+  "night": 3.08062,
+  "floorDeg": 0.5
+ },
+ "points": {
+  "menu": {
+   "az": -23.73,
+   "el": -12.27,
+   "u": 0.1531,
+   "v": 0.7347,
+   "distance": 0.56
+  },
+  "cup": {
+   "az": 25.68,
+   "el": -15.7,
+   "u": 0.8774,
+   "v": 0.8369,
+   "distance": 0.63
+  },
+  "trafficLight": {
+   "az": 18.27,
+   "el": 8.09,
+   "u": 0.7676,
+   "v": 0.1844,
+   "distance": 12.37
+  },
+  "headlights": [
+   {
+    "az": 11.36,
+    "el": -3.1,
+    "u": 0.6605,
+    "v": 0.4792,
+    "distance": 13.4
+   },
+   {
+    "az": 6.11,
+    "el": -3.14,
+    "u": 0.5856,
+    "v": 0.4792,
+    "distance": 13.21
+   },
+   {
+    "az": 2.94,
+    "el": -2.16,
+    "u": 0.5411,
+    "v": 0.4543,
+    "distance": 12.63
+   },
+   {
+    "az": 2.36,
+    "el": -1.5,
+    "u": 0.533,
+    "v": 0.4378,
+    "distance": 26.03
+   },
+   {
+    "az": 6.21,
+    "el": -1.49,
+    "u": 0.5871,
+    "v": 0.4378,
+    "distance": 26.16
+   }
+  ]
+ },
+ "walkPath": {
+  "z": -9.9,
+  "y": -0.14,
+  "kerbHeight": 0.1,
+  "kerbX": 3.5,
+  "from": {
+   "az": -33.29,
+   "el": -7.03,
+   "u": -0.0213,
+   "v": 0.6092,
+   "distance": 11.93
+  },
+  "to": {
+   "az": 33.29,
+   "el": -7.03,
+   "u": 1.0213,
+   "v": 0.6092,
+   "distance": 11.93
+  },
+  "stride": 1.16,
+  "stance": 0.6
+ },
+ "walker": {
+  "day": "walker-day.webp",
+  "night": "walker-night.webp",
+  "cols": 4,
+  "rows": 3,
+  "frames": 12,
+  "order": "row by row from the top left",
+  "cell": [
+   420,
+   320
+  ],
+  "rect": {
+   "left": -0.15137,
+   "width": 0.20508,
+   "top": 0.35069,
+   "height": 0.27778
+  },
+  "ground": {
+   "v": 0.6092,
+   "inCell": 0.9306
+  },
+  "uPerMetre": 0.0807,
+  "vPerMetre": 0.14347,
+  "stride": 1.16,
+  "cycleSeconds": 1,
+  "height": 1.7,
+  "alpha": "straight; L = mix(background, decoded colour, alpha) in linear L; alpha includes the shadow on the road as black",
+  "rectNote": "left is relative to the walker position u",
+  "kerb": "raise by kerbHeight * vPerMetre where |x| > 3.6 m",
+  "hide": "draw only where depth < 1 dioptre (menu card and cup stand in front)"
+ }
+}

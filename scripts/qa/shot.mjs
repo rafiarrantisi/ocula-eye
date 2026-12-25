@@ -5,6 +5,8 @@ import { mkdirSync } from 'node:fs';
 import { launch } from './cdp.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; }, port = arg('port', 5173), [w, h] = arg('size', '1440x900').split('x').map(Number), out = arg('out', '.'), jobs = process.argv.slice(2).filter(a => a.includes('|'));
 mkdirSync(out, { recursive: true }); const p = await launch({ width: w, height: h }); if (w < 760) await p.viewport(w, h, true);
+// Hot reload would swap the page in the middle of a capture while someone is editing.
+await p.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.WebSocket=class extends EventTarget{constructor(){super();this.readyState=0}send(){}close(){}};' });
 await p.goto(`http://localhost:${port}/favicon.svg`, 30); await p.eval(`localStorage.setItem('ocula-theme','${arg('theme', 'light')}')`);
 let first = true;
 for (const j of jobs) {

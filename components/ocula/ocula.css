@@ -94,4 +94,48 @@
 .oc-chart path { fill:none; vector-effect:non-scaling-stroke } .oc-chart .grid { stroke:var(--hair); stroke-width:1 } .oc-chart .normal { stroke:var(--ink-3); stroke-width:1.8; stroke-dasharray:6 5 } .oc-chart .now { stroke:var(--accent); stroke-width:3.2; stroke-linejoin:round } .oc-chart .now.field { stroke:var(--lesion) } .oc-chart .floor { stroke:var(--ink-3); stroke-width:1; opacity:.55 } .oc-chart .void { fill:var(--ink); opacity:.055 } .oc-chart .gone { fill:var(--lesion); opacity:.20 } .oc-chart .cursor { stroke:var(--ink-3); stroke-width:1.2; stroke-dasharray:3 4 } .oc-chart .pt { fill:var(--sheet); stroke:var(--accent); stroke-width:3.4 } .oc-chart .pt.field { stroke:var(--lesion) }
 .oc-key2 { display:flex; flex-wrap:wrap; gap:4px 18px; margin:2px 0 0 9%!important; font:500 calc(14px*var(--k))/1.4 var(--sans); color:var(--ink-2) } .oc-key2 li { display:flex; align-items:center; gap:8px } .oc-key2 li::before { content:''; width:20px; height:3px; border-radius:2px; background:var(--accent) } .oc-key2 [data-k=normal]::before { height:0; border-top:2.5px dashed var(--ink-3); border-radius:0; background:none } .oc-key2 [data-k=floor]::before { height:11px; background:var(--ink); opacity:.10 }
 .oc .oc-quads { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:16px 0 0 9% } .oc-quads dt { font-size:calc(13.5px*var(--k)); color:var(--ink-2) } .oc-quads dd { font:600 calc(21px*var(--k))/1.2 var(--sans); letter-spacing:-.02em; font-variant-numeric:tabular-nums } .oc-quads small { font-size:.62em; font-weight:500; color:var(--ink-3); letter-spacing:0 } .oc-quads .low dd { color:var(--lesion) }
+@media (max-aspect-ratio:92/100) { .oc-right { left:calc(50% - 26px); top:67%; width:min(70vw,38vh) } }
 @media (max-width:760px) { .oc-right { left:50%; top:auto; bottom:calc(var(--dock,100px) + 96px); width:min(88vw,42vh); transform:translateX(-50%) } }
+
+/* heading laid over a full picture; the scene keeps --px/--py/--pw at the picture's corner and width */
+.oc[data-topic=patient-view] .oc-title { left:calc(var(--px,24px) + 26px); top:calc(var(--py,80px) + 20px); color:#fff; max-width:min(420px,calc(var(--pw,400px)*.6)) } .oc[data-topic=patient-view] .oc-title h1 { text-shadow:0 1px 14px rgba(8,14,16,.55) } .oc[data-topic=patient-view] .oc-reads dt { color:rgba(255,255,255,.84) } .oc[data-topic=patient-view] .oc-reads { text-shadow:0 1px 10px rgba(8,14,16,.6) }
+
+/* demonstrations for the viewer's own eyes: vector stimuli over an empty stage */
+.own-stage { position:absolute; inset:0; z-index:4; pointer-events:none; animation:oc-in .35s both } .own-stage svg { position:absolute; inset:0; display:block } .own-cross path { stroke:var(--ink); stroke-width:4.5; stroke-linecap:round } .own-dot { fill:#e8702a } .own-line { stroke:var(--accent); stroke-width:15; stroke-linecap:butt; fill:none } .own-letter text { font-family:var(--sans); font-weight:700; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+.oc .own-say { position:absolute; left:50%; transform:translateX(-50%); font:500 calc(17px*var(--k))/1.35 var(--sans); color:var(--ink-2); text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums } .own-count circle { fill:none; stroke:var(--ink); stroke-opacity:.18; stroke-width:3 } .own-count circle:nth-child(2) { stroke:var(--accent); stroke-opacity:1; stroke-linecap:round } .own-count .own-fix { fill:var(--ink); stroke:none } .own-pic { position:absolute; border-radius:18px } .own-pic+svg .own-count circle { stroke:#fff; stroke-opacity:.55 } .own-pic+svg .own-count circle:nth-child(2) { stroke:#fff; stroke-opacity:1 } .own-pic+svg .own-count .own-fix { fill:#fff; stroke:none }
+@media (max-width:760px) { .oc .own-say { white-space:normal; width:84vw } }
+/* responding retina: traces and charts beside the cells */
+.lr-side{right:84px;top:48%;transform:translateY(-50%);display:flex;flex-direction:column;gap:20px;width:calc(330px*var(--k))}
+.lr-state{display:flex;flex-wrap:wrap;gap:5px 18px;margin:0;padding:0;list-style:none;font:500 calc(14px*var(--k))/1.4 var(--sans);color:var(--ink-2)}
+.lr-state li{display:flex;align-items:center;gap:8px}
+.lr-state li::before{content:'';width:12px;height:12px;border-radius:50%;background:#ff8a12}
+.lr-state li+li::before{background:#1f78d1}
+@media (max-aspect-ratio:92/100){.lr-side{right:auto;left:calc(50% - 26px);top:69.5%;transform:translate(-50%,-50%);width:min(64vw,calc(345px*var(--k)));gap:10px}}
+@media (max-width:760px){.lr-side{left:50%;top:auto;bottom:calc(var(--dock,100px) + 96px);transform:translateX(-50%);width:min(86vw,330px)}}
+/* retinal circulation: the time strip */
+.oc-strip{left:50%;transform:translateX(-50%);bottom:calc(var(--dock,60px) + 34px);width:min(880px,calc(100vw - 160px));--art:#d0402b;--cap:#0b8a92;--ven:#5a55a8}
+.oc[data-theme=dark] .oc-strip{--art:#ff8a70;--cap:#5fd0cd;--ven:#a9a4f0}
+.oc-strip svg{display:block;width:100%;height:calc(64px*var(--k));cursor:ew-resize;touch-action:none;overflow:visible}
+.oc-strip .bed{fill:var(--ink);opacity:.055}
+.oc-strip .run{fill:var(--accent);opacity:.09}
+.oc-strip path{fill:none;vector-effect:non-scaling-stroke}
+.oc-strip .cut{stroke:var(--ink);stroke-opacity:.16;stroke-width:1}
+.oc-strip .c{stroke-width:2.6;stroke-linejoin:round}
+.oc-strip .artery{stroke:var(--art)}
+.oc-strip .cell{stroke:var(--cap)}
+.oc-strip .vein{stroke:var(--ven)}
+.oc-strip .lesion{stroke:var(--lesion)}
+.oc-strip .head{stroke:var(--ink);stroke-width:2.4}
+.oc-strip-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;font:500 calc(14px*var(--k))/1.35 var(--sans);color:var(--ink-2)}
+.oc-strip-top b{font:600 calc(20px*var(--k))/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;min-width:5.4em}
+.oc-strip-top>i{flex:1}
+.oc-strip-top em{font-style:normal;display:inline-flex;align-items:center;gap:7px}
+.oc-strip-top em::before{content:'';width:16px;height:3px;border-radius:2px;background:var(--art)}
+.oc-strip-top em[data-tone=cell]::before{background:var(--cap)}
+.oc-strip-top em[data-tone=vein]::before{background:var(--ven)}
+.oc-strip-top em[data-tone=lesion]::before{background:var(--lesion)}
+.oc-strip-top .q{color:var(--lesion);font-weight:600}
+.oc-strip-axis{position:relative;height:calc(18px*var(--k));margin-top:-6px;font:500 calc(12.5px*var(--k))/1.3 var(--sans);color:var(--ink-3)}
+.oc-strip-axis .tk{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.oc-strip-axis .ph{display:none}
+@media(max-width:760px){.oc-strip-top{gap:0 10px}.oc-strip-top b{min-width:4.5em;font-size:17px}.oc-strip-top>span:not(.q){display:none}.oc-strip{width:calc(100vw - 28px);bottom:calc(var(--dock,100px) + 96px)}.oc-strip svg{height:44px}.oc-strip-axis .tk:nth-of-type(even){display:none}.oc-strip-top em,.oc-strip-top .q{font-size:12.5px}}

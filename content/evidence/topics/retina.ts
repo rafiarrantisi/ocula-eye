@@ -1,3 +1,69 @@
-import type { EvidenceTopic } from '../../../lib/domain/evidence/schema.ts';
+import type { EvidenceSource, EvidenceTopic } from '../../../lib/domain/evidence/schema.ts';
 
-export const retinaTopic: EvidenceTopic = { id: 'retina', sources: [], claims: [], structures: [] };
+// The responding retina. Cone, receptive-field and dark adaptation parameters are taken from
+// the papers below and checked in tests/eye/retinaCells.test.ts against numbers they print.
+const ACCESSED = '2026-12-25';
+const src = (s: Omit<EvidenceSource, 'accessed' | 'kind'> & { kind?: EvidenceSource['kind'] }): EvidenceSource => ({ kind: 'primary', accessed: ACCESSED, ...s });
+const S = {
+  cone: src({ id: 'angueyra-2022', title: 'Predicting and Manipulating Cone Responses to Naturalistic Inputs', authors: 'Angueyra JM, Baudin J, Schwartz GW, Rieke F', container: 'Journal of Neuroscience', year: 2022, url: 'https://doi.org/10.1523/jneurosci.0793-21.2021', doi: '10.1523/jneurosci.0793-21.2021', accessScope: 'full-text' }),
+  croner: src({ id: 'croner-kaplan-1995', title: 'Receptive fields of P and M ganglion cells across the primate retina', authors: 'Croner LJ, Kaplan E', container: 'Vision Research', year: 1995, url: 'https://doi.org/10.1016/0042-6989(94)e0066-t', doi: '10.1016/0042-6989(94)e0066-t', accessScope: 'abstract' }),
+  wool: src({ id: 'wool-2018', title: 'Nonselective Wiring Accounts for Red-Green Opponency in Midget Ganglion Cells of the Primate Retina', authors: 'Wool LE, Crook JD, Troy JB, Packer OS, Zaidi Q, Dacey DM', container: 'Journal of Neuroscience', year: 2018, url: 'https://doi.org/10.1523/jneurosci.1688-17.2017', doi: '10.1523/jneurosci.1688-17.2017', accessScope: 'full-text' }),
+  crook: src({ id: 'crook-2011', title: 'Horizontal cell feedback without cone type-selective inhibition mediates "red-green" color opponency in midget ganglion cells of the primate retina', authors: 'Crook JD, Manookin MB, Packer OS, Dacey DM', container: 'Journal of Neuroscience', year: 2011, url: 'https://doi.org/10.1523/jneurosci.4385-10.2011', doi: '10.1523/jneurosci.4385-10.2011', accessScope: 'full-text' }),
+  patryas: src({ id: 'patryas-2013', title: 'Assessment of age changes and repeatability for computer-based rod dark adaptation', authors: 'Patryas L, Parry NR, Carden D, Baker DH, Kelly JM, Aslam T, Murray IJ', container: 'Graefe’s Archive for Clinical and Experimental Ophthalmology', year: 2013, url: 'https://doi.org/10.1007/s00417-013-2324-5', doi: '10.1007/s00417-013-2324-5', accessScope: 'full-text' }),
+  gaffney: src({ id: 'gaffney-2011', title: 'Topography of cone dark adaptation deficits in age-related maculopathy', authors: 'Gaffney AJ, Binns AM, Margrain TH', container: 'Optometry and Vision Science', year: 2011, url: 'https://doi.org/10.1097/opx.0b013e3182223697', doi: '10.1097/opx.0b013e3182223697', accessScope: 'abstract' }),
+  owsley: src({ id: 'owsley-2023', title: 'Biologically Guided Optimization of Test Target Location for Rod-mediated Dark Adaptation in Age-related Macular Degeneration: Alabama Study on Early Age-related Macular Degeneration 2 Baseline', authors: 'Owsley C, Swain TA, McGwin G, Clark ME, Kar D, Curcio CA', container: 'Ophthalmology Science', year: 2023, url: 'https://doi.org/10.1016/j.xops.2023.100274', doi: '10.1016/j.xops.2023.100274', accessScope: 'full-text' }),
+  nigalye: src({ id: 'nigalye-2022', kind: 'review', title: 'Dark Adaptation and Its Role in Age-Related Macular Degeneration', authors: 'Nigalye AK, Hess K, Pundlik SJ, Jeffrey BG, Cukras CA, Husain D', container: 'Journal of Clinical Medicine', year: 2022, url: 'https://doi.org/10.3390/jcm11051358', doi: '10.3390/jcm11051358', accessScope: 'full-text' }),
+} as const;
+const M = 'lib/domain/eye/retinaCells.ts', V = 'components/ocula/scenes/live-retina.ts', P = 'components/ocula/scenes/live-retina-plates.ts', T = ['tests/eye/retinaCells.test.ts'];
+
+export const retinaTopic: EvidenceTopic = {
+  id: 'retina',
+  sources: Object.values(S),
+  claims: [
+    { id: 'C-LRET-001', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Cahaya menutup kanal kerucut lewat kaskade opsin–transdusin–PDE sehingga arus masuk mengecil. Model enam persamaan dengan dua umpan balik kalsium meniru arus kerucut makaka, termasuk penurunan kepekaan pada latar terang.', en: 'Light shuts cone channels through the opsin–transducin–PDE cascade, so the inward current shrinks. A six-equation model with two calcium feedbacks reproduces macaque cone current, including lower sensitivity on bright backgrounds.' },
+      refs: [{ sourceId: S.cone.id, locator: 'Results › biophysical model; Table 1', quote: 'We represent the enzymatic reactions of the phototransduction cascade as a set of six differential equations' }, { sourceId: S.cone.id, locator: 'Fig. 8 legend', quote: 'This relation was fit with a Hill equation (Dunn et al., 2007) with a half-maximal background, I½ = 43 500 R*/s' }],
+      scope: 'Kerucut makaka perifer (> 20°); nilai parameter dari kolom pertama Tabel 1. Voltase dan glutamat hanya arah.', uncertainty: 'moderate', representation: 'measured',
+      designImplication: 'Cones mengintegrasikan enam variabel per kerucut; jejak arus ditampilkan dalam pA dan diperlambat lima kali.', code: [`${M}#Cones`, `${V}#advance`], test: T, review: 'source-checked',
+      corroborationGap: 'Satu makalah. Persamaan ditulis dari uraian teks; kecocokannya diuji lewat nilai turunan yang tercetak di Tabel 1 dan titik setengah pada Fig. 8.' },
+    { id: 'C-LRET-002', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Medan reseptif sel ganglion terdiri atas pusat dan sekitar yang berlawanan. Kekuatan sekitar rata-rata 0,55 kali pusat, dan ukurannya membesar menjauhi fovea.', en: 'Ganglion cell receptive fields have an antagonistic centre and surround. The surround averages 0.55 times the centre’s strength, and fields grow with distance from the fovea.' },
+      refs: [{ sourceId: S.croner.id, locator: 'Abstract', quote: 'For both M and P cells, the average ratio of surround/center gain is 0.55' }, { sourceId: S.croner.id, locator: 'Abstract', quote: 'increase in area with distance from the fovea' }, { sourceId: S.crook.id, locator: 'Table 1', quote: 'L ON center 30 ± 15 (n=29) 146 ± 62 (n=28)' }],
+      scope: 'Sel P dan M makaka, 0–40°.', uncertainty: 'low', representation: 'measured',
+      designImplication: 'Selisih dua Gauss dengan rasio gain 0,55; cahaya merata menyisakan sekitar separuh respons terbaik.', code: [`${M}#spotResponse`, `${P}#imagePlates`], test: T, review: 'source-checked' },
+    { id: 'C-LRET-003', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Untuk sel midget makaka, jari-jari pusat mengikuti radius dendrit 0,002738·x^1,327 mm (x: milimeter dari fovea) dan jari-jari sekitar enam kalinya. Kepadatan kerucut 19.890·x^−0,6331 per mm².', en: 'For macaque midget cells the centre radius follows a dendritic radius of 0.002738·x^1.327 mm (x: millimetres from the fovea) and the surround is six times larger. Cone density is 19,890·x^−0.6331 per mm².' },
+      refs: [{ sourceId: S.wool.id, locator: 'Materials and Methods', quote: 'The receptive field surround radius was assigned as six times larger than the center' }, { sourceId: S.wool.id, locator: 'Table 1', quote: 'Dendritic field radius (mm) D = 0.002738x1.327' }],
+      scope: 'Model midget 1,25–50° (0,25–10 mm). Petak di layar terletak 3 mm dari fovea.', uncertainty: 'moderate', representation: 'measured',
+      designImplication: 'Mosaik dan bobot kerucut dibuat dari rumus ini; pada gambar jalan, medan diperbesar tiga kali agar terlihat.', code: [`${M}#centreRadius`, `${M}#mosaic`], test: T, review: 'source-checked',
+      corroborationGap: 'Rasio enam kali dan rumus radius berasal dari satu makalah yang merujuk Croner & Kaplan 1995 dan Crook 2014.' },
+    { id: 'C-LRET-004', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Sel ganglion beradaptasi lambat dan subtraktif dengan tetapan waktu umumnya 5–12 detik. Setelah rangsangan berhenti, laju impuls berayun ke arah sebaliknya, rata-rata 42% dari respons terbesar. Sinyal bayangan sisa bermula di sini, bukan dari kerucut yang lelah pada cahaya biasa.', en: 'Ganglion cells adapt slowly and subtractively, with time constants mostly of 5–12 seconds. When the stimulus stops, firing swings the other way by 42% of the largest response on average. Afterimage signals begin here, not in tired cones, at ordinary light levels.' },
+      refs: [{ sourceId: 'zaidi-2012', locator: 'Results › Models of cell adaptation', quote: 'ranged from 4.8 to 17.6 seconds (almost all in the 5–12 sec range)' }, { sourceId: 'zaidi-2012', locator: 'Discussion', quote: 'a post-receptor rebound response in retinal ganglion cells potentially constitutes an after-image signal' }],
+      scope: 'Sel parafovea makaka, cahaya di bawah tingkat pemutihan pigmen.', uncertainty: 'moderate', representation: 'representative',
+      designImplication: 'SlowAdaptation: bentuk satu pangkat, τ 8 detik, bobot disetel ke pantulan 42%. Makalah memakai pangkat tiga; bentuk kurvanya karena itu hanya mendekati.', code: [`${M}#SlowAdaptation`], test: T, review: 'source-checked',
+      corroborationGap: 'Satu makalah, 21 sel.' },
+    { id: 'C-LRET-005', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Adaptasi gelap punya dua fase: kerucut pulih cepat lalu mendatar, kemudian batang mengambil alih sekitar 7 menit setelah pemutihan dan ambang turun 0,23 satuan log per menit pada orang di bawah 45 tahun, 0,19 pada 45 tahun ke atas.', en: 'Dark adaptation has two phases: cones recover fast and level off, then rods take over about 7 minutes after the bleach and threshold falls by 0.23 log units per minute under age 45, and 0.19 at 45 and over.' },
+      refs: [{ sourceId: S.patryas.id, locator: 'Results; Table 1', quote: 'The younger group had an average S2 of 0.23 ± 0.03 log cd.m −2 .min −1' }, { sourceId: S.patryas.id, locator: 'Results › Preliminary data', quote: 'a cone-mediated phase, followed by a rod-mediated phase divided into two linear regions' }],
+      scope: '33 orang sehat, 11° dari fiksasi, pemutihan sedikitnya 30%.', uncertainty: 'moderate', representation: 'measured',
+      designImplication: 'Model eksponensial–bilinear; waktu patah, S2, S3, dan ambang 30 menit memakai rata-rata kelompok. Ambang akhir kerucut (−1,9 log cd/m²) adalah asumsi.', code: [`${M}#threshold`], test: T, review: 'source-checked',
+      corroborationGap: 'Ambang akhir kerucut tidak tercetak di makalah ini; nilai asumsi diperiksa silang dengan waktu intersep batang Owsley 2023.' },
+    { id: 'C-LRET-006', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Pada makulopati terkait usia dini, pemulihan kerucut lebih lambat dan peralihan ke batang tertunda: rata-rata 17,7 menit dibanding 9,1 menit pada kontrol seusia.', en: 'In early age-related maculopathy cone recovery is slower and the switch to rods is delayed: 17.7 minutes on average against 9.1 in age-matched controls.' },
+      refs: [{ sourceId: S.gaffney.id, locator: 'Abstract', quote: 'time to RCB was 17.68 (±5.37) min and 9.05 (±2.11) min for ARM and control subjects' }, { sourceId: S.owsley.id, locator: 'Results, Table 2', quote: 'eyes in normal macular health were significantly faster than eyes with early and intermediate AMD' }],
+      scope: 'Sepuluh orang per kelompok pada 12°; variasi antarorang besar.', uncertainty: 'moderate', representation: 'representative',
+      designImplication: 'Kurva "Makulopati dini" memakai τ kerucut 3,49 menit dan patah 17,68 menit; kemiringan batang dianggap sama dengan kelompok lebih tua.', code: [`${M}#DARK`], test: T, review: 'source-checked' },
+    { id: 'C-LRET-007', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Pada cahaya sangat redup (sekitar 0,001 sampai 0,000001 cd/m²) hanya batang yang bekerja. Penglihatan ini kurang tajam dan miskin warna.', en: 'In very dim light (about 0.001 to 0.000001 cd/m²) only rods work. This vision is less sharp and poor in colour.' },
+      refs: [{ sourceId: S.nigalye.id, locator: 'Introduction', quote: 'only rods are active, and this is referred to as scotopic vision' }],
+      scope: 'Batas luminans bersifat perkiraan.', uncertainty: 'high', representation: 'qualitative',
+      designImplication: 'Lentera yang lebih redup daripada ambang kerucut digambar tanpa warna.', code: [`${P}#nightPath`], test: T, review: 'source-checked', corroborationGap: 'Satu tinjauan.' },
+    { id: 'C-LRET-008', scene: 'teach/live-retina', structure: 'scene:live-retina',
+      text: { id: 'Sel ganglion ON dan OFF menjawab perubahan terang di pusatnya dengan tanda berlawanan. Pada pola yang paling cocok dengan medannya, sel midget makaka memodulasi lajunya sekitar 39–54 impuls per detik.', en: 'ON and OFF ganglion cells answer a change of light in their centre with opposite signs. For the pattern that suits their field best, macaque midget cells modulate their rate by about 39–54 spikes per second.' },
+      refs: [{ sourceId: S.crook.id, locator: 'Table 1', quote: 'L OFF center 30 ± 12 (n=14) 214 ± 92 (n=14) −176 ± 12 (n=14)' }, { sourceId: S.wool.id, locator: 'Results', quote: 'The sensitivity (quantified as the amplitude of the first harmonic) of achromatic cells (53.9 ± 19.9 spikes s−1)' }],
+      scope: 'Kisi bergerak akromatik pada frekuensi terbaik tiap sel; laju istirahat di layar hanya ilustrasi.', uncertainty: 'moderate', representation: 'representative',
+      designImplication: 'spikeRate linier dengan pemotongan di nol, 54 impuls/detik per 45% kontras; laju istirahat 18 impuls/detik adalah ilustrasi.', code: [`${M}#spikeRate`], test: T, review: 'source-checked', corroborationGap: 'Kontras 45% diambil dari bagian metode untuk kisi yang dipakai; makalah tidak mengulangnya di kalimat hasil.' },
+  ],
+  structures: [{ structure: 'scene:live-retina', claims: ['C-LRET-001', 'C-LRET-002', 'C-LRET-003', 'C-LRET-004', 'C-LRET-005', 'C-LRET-006', 'C-LRET-007', 'C-LRET-008'] }],
+};

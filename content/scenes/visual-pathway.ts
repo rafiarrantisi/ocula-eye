@@ -37,6 +37,7 @@ export const def: SceneDef = {
     { kind: 'select', param: 'lesion', label: { id: 'Lokasi lesi', en: 'Lesion site' }, options: LESIONS.map(l => ({ value: l, label: SITE_NAMES[l] })) },
     { kind: 'segment', param: 'show', label: { id: 'Warnai menurut', en: 'Colour by' }, options: [{ value: 'cross', label: { id: 'Persilangan', en: 'Crossing' } }, { value: 'field', label: { id: 'Lapang pandang', en: 'Visual field' } }] },
     { kind: 'toggle', param: 'near', label: { id: 'Dekatkan kiasma', en: 'Zoom to chiasm' } },
+    { kind: 'link', label: { id: 'Lewat mata pasien', en: 'Patient’s view' }, to: p => ({ scene: 'patient-view', step: 5, params: { les: String(p.lesion) } }), when: p => p.lesion !== 'none' },
   ],
   guard: true, animated: true,
   steps: [

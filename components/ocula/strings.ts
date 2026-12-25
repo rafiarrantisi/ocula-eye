@@ -13,7 +13,7 @@ const en: Strings = {
 };
 export const UI: Record<'id' | 'en', Strings> = { id, en };
 export const REPRESENTATION: Record<string, { id: string; en: string }> = {
-  anatomical: { id: 'Model anatomi', en: 'Anatomical model' }, schematic: { id: 'Ilustrasi skematik', en: 'Schematic illustration' }, 'quantitative-model': { id: 'Model kuantitatif', en: 'Quantitative model' }, 'qualitative-animation': { id: 'Simulasi kualitatif', en: 'Qualitative simulation' }, 'synthetic-image': { id: 'Ilustrasi sintetis', en: 'Synthetic illustration' }, 'geometric-section': { id: 'Potongan geometris, bukan OCT', en: 'Geometric section, not OCT' },
+  anatomical: { id: 'Model anatomi', en: 'Anatomical model' }, schematic: { id: 'Ilustrasi skematik', en: 'Schematic illustration' }, 'quantitative-model': { id: 'Model kuantitatif', en: 'Quantitative model' }, 'qualitative-animation': { id: 'Simulasi kualitatif', en: 'Qualitative simulation' }, 'synthetic-image': { id: 'Ilustrasi sintetis', en: 'Synthetic illustration' }, demonstration: { id: 'Demonstrasi', en: 'Demonstration' }, perception: { id: 'Ilustrasi persepsi', en: 'Perception illustration' }, 'geometric-section': { id: 'Potongan geometris, bukan OCT', en: 'Geometric section, not OCT' },
 };
 export const SHORTCUTS: [string, { id: string; en: string }][] = [
   ['← →', { id: 'Langkah sebelumnya / berikutnya', en: 'Previous / next step' }], ['Space', { id: 'Putar atau jeda', en: 'Play or pause' }], ['P', { id: 'Presentasi layar penuh', en: 'Full-screen presentation' }], ['H', { id: 'Sembunyikan semua kontrol', en: 'Hide all controls' }], ['L', { id: 'Ganti kepadatan label', en: 'Cycle label density' }], ['I', { id: 'Penjelasan', en: 'Explanation' }], ['T', { id: 'Topik', en: 'Topics' }],

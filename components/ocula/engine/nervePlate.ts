@@ -58,12 +58,12 @@ export function fundusPlate(base: THREE.Texture, table: NerveTable, half: number
   const omat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: mat.uniforms, vertexShader: VERT, fragmentShader: `${head}
     void main(){vec2 q=vUv*2.-1.;float rr=length(q);if(rr>.975)discard;vec2 mm=uC.xy+q*uC.z,d=mm/${MM_PER_DEG.toFixed(4)},p=discPolar(d);float b=bundleOf(p),a=b*180.,w=fwidth(a);vec4 o=vec4(0.);float lz=nerveAt(b).r;float el=length((mm-DISC)/DR),on=smoothstep(1.03,1.10,el);o=vec4(.62,.05,.02,.30*lz*on*smoothstep(30.,12.,p.x)*uEdit);
       // one lane = a small group of axons; a lane falls silent when its own threshold is below the loss of its bundle
-      for(int k=0;k<2;k++){float K=k==0?.30:.62,x=a*K+float(k)*.37,id=floor(x),u=abs(fract(x)-.5)/(w*K+1e-6),h=h1(id+float(k)*57.),alive=step(nerveAt(b).r,.02+.96*h1(id*1.7+9.)),r0=k==0?14.+18.*h:7.+9.*h;if(p.x>r0)continue;float fine=smoothstep(.5,.18,w*K);
+      for(int k=0;k<2;k++){float K=k==0?.22:.46,x=a*K+float(k)*.37,id=floor(x),u=abs(fract(x)-.5)/(w*K+1e-6),h=h1(id+float(k)*57.),alive=step(nerveAt(b).r,.02+.96*h1(id*1.7+9.)),r0=k==0?14.+18.*h:7.+9.*h;if(p.x>r0)continue;float fine=smoothstep(.62,.26,w*K);
         float line=inkTo(u,.25)*fine*alive*on*mix(.45,1.,smoothstep(45.,65.,abs(a))),f=fract(p.x*.085+uTime*.42+h*7.),dash=smoothstep(0.,.03,f)*exp(-f*13.);{float la=line*(.16*uFib+.95*dash*uPulse);o=mix(o,vec4(1.,.95,.72,max(o.a,la)),la);}}
       if(uHover.w>.5){float dh=abs(a-uHover.x)/w,z=inkTo(dh,1.3)*step(p.x,uHover.y)*on*step(w,6.);o=mix(o,vec4(.42,.95,.96,1.),z);}
       float ang=atan(mm.y-DISC.y,mm.x-DISC.x),ls=texture2D(uNerve,vec2(ang/(2.*PI)+.5,.5)).r;float hd=smoothstep(1.16,1.19,el)*(1.-smoothstep(1.27,1.30,el));o=mix(o,mix(vec4(1.,1.,1.,.32),vec4(.95,.25,.13,1.),smoothstep(.04,.45,ls)),hd*uEdit);
       float rs=length(mm-DISC),px=fwidth(rs),sc=1.-smoothstep(px*.9,px*2.1,abs(rs-1.73));vec3 sk=mix(vec3(.42,.95,.96),vec3(1.,.36,.2),smoothstep(.08,.5,ls));o=mix(o,vec4(sk,1.),sc*uRing);
-      if(o.a<.004)discard;gl_FragColor=o;}` });
+      if(o.a<.004)discard;gl_FragColor=vec4(pow(o.rgb,vec3(2.2)),o.a);\n#include <colorspace_fragment>\n}` });
   const over = new THREE.Mesh(g, omat); over.position.z = .04; over.layers.set(OVERLAY_LAYER); over.renderOrder = 12; over.userData.id = ''; over.userData.soft = true; mesh.add(over); return { mesh, over, u };
 }
 

@@ -1,5 +1,5 @@
 'use client';
-import { meanOver, normalRnfl, QUADRANT, quadrantOf, RESIDUAL, rnfl, toDecibel } from '../../../lib/domain/eye/glaucoma';
+import { normalRnfl, QUADRANT, quadrantOf, RESIDUAL, rnfl, toDecibel } from '../../../lib/domain/eye/glaucoma';
 import { damageOf } from '../../../content/scenes/glaucoma';
 import type { ExtraProps } from './index';
 
@@ -18,7 +18,7 @@ function Profile({ input }: ExtraProps) {
     <path className="void" d={area(t => normalRnfl(toDisc(t)) * RESIDUAL, () => 0)} /><path className="gone" d={area(t => normalRnfl(toDisc(t)), now)} />
     <path className="normal" d={NORMAL} /><path className="floor" d={FLOOR} /><path className="now" d={path(now)} />
     {[['T', 0], ['S', 90], ['N', 180], ['I', 270], ['T', 360]].map(([n, t], i) => <text key={i} x={X(Number(t))} y={B + 24} textAnchor="middle" className="tick">{n}</text>)}
-    <text x={L} y={B + 40} className="unit">µm</text></svg>
+    <text x={L - 9} y={T - 7} textAnchor="end" className="unit">µm</text></svg>
     <ul className="oc-key2"><li data-k="normal">{id ? 'Rata-rata normal' : 'Normal average'}</li><li data-k="now">{id ? 'Mata ini' : 'This eye'}</li><li data-k="floor">{id ? 'Bukan akson' : 'Not axons'}</li></ul>
     <dl className="oc-quads">{QUADS.map(q => { const v = mean(q), n = QUADRANT[q][0]; return <div key={q} className={v < n - QUADRANT[q][1] * 1.645 ? 'low' : ''}><dt>{NAME[q][input.lang]}</dt><dd>{Math.round(v)}<small> / {Math.round(n)}</small></dd></div>; })}</dl></figure>;
 }
@@ -37,6 +37,5 @@ function Inset(p: ExtraProps) {
   if (p.input.step !== 3 && p.input.step !== 4) return null; if (p.input.step === 4 && !p.input.revealed) return null;
   return <div className="oc-inset oc-right">{p.input.step === 3 ? <Profile {...p} /> : <When {...p} />}</div>;
 }
-void meanOver;
 const extras = { Inset };
 export default extras;

@@ -10,7 +10,7 @@ import { STRUCTURES, STRUCTURE_IDS } from '../../content/structures';
 import { sourceById, toCsv } from '../../lib/domain/evidence/schema';
 
 const BASE = process.argv[2] ?? 'https://<domain-anda>';
-const OUT = 'docs/ocula/07';
+const OUT = 'docs/ocula/08';
 mkdirSync(OUT, { recursive: true });
 const claim = (id: string) => evidenceRegistry.claims.find(c => c.id === id);
 const srcList = (ids: string[]) => [...new Set(ids.flatMap(id => claim(id)?.refs.map(r => sourceById(evidenceRegistry, r.sourceId)?.title ?? r.sourceId) ?? []))].join('; ');
@@ -56,6 +56,7 @@ const md = [
   '3. Baca kolom *batas*: penyederhanaan yang disengaja dan celah sumber. Tandai bila batas itu menyesatkan untuk pengajaran.',
   '4. Isi *temuan_dokter*, *keputusan* (setuju / setuju dengan perubahan / tolak), dan *tanggal* di `REVIEW_SpM.csv`.', '',
   '## Prioritas review',
+  '- Grup **Mata hidup**: hubungan kerusakan saraf, diskus, dan lapang pandang pada Glaukoma; pengalaman pasien pada Lewat mata pasien; sumbatan pada Peredaran retina.',
   '- Pelajaran unggulan **Blok pupil** (6 langkah) dan kuliah **Jalur visual** (tabel lesi → defek).',
   '- Ukuran geometri mata (klaim C-GEO-001 sampai C-GEO-006) dan arah otot ekstraokular.\n- Morfologi dan distribusi lesi retinopati diabetik per derajat (klaim C-DR-003).',
   '- Konvensi orientasi: lapang pandang dari sisi pasien, motilitas/pupil menghadap pasien, fundus OD tampilan pemeriksa.',
@@ -70,9 +71,9 @@ writeFileSync(`${OUT}/REVIEW_SpM.md`, md);
 const AREAS: [string, string[]][] = [
   ['Anatomi kasar & histologi', ['atlas']],
   ['Optik', ['optics']],
-  ['Fisiologi', ['aqueous-balance', 'tear-film', 'pupil-reflex', 'phototransduction', 'retinal-circuit']],
-  ['Neuro-oftalmologi & motilitas', ['visual-pathway', 'motility', 'pupil-reflex']],
-  ['Patologi', ['pathology', 'pupil-block']],
+  ['Fisiologi', ['aqueous-balance', 'tear-film', 'pupil-reflex', 'phototransduction', 'retinal-circuit', 'retinal-flow', 'pupil-dynamics', 'live-retina', 'own-eyes']],
+  ['Neuro-oftalmologi & motilitas', ['visual-pathway', 'motility', 'pupil-reflex', 'pupil-dynamics', 'eye-movement']],
+  ['Patologi', ['glaucoma', 'patient-view', 'retinal-flow', 'pathology', 'pupil-block']],
   ['Pemeriksaan & citra', ['imaging', 'pathology']],
   ['Prinsip intervensi', ['interventions', 'pupil-block']],
 ];

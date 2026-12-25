@@ -9,7 +9,7 @@ export interface SceneInput {
   /** False while the step's prediction is unanswered: views must not give the answer away. */
   revealed: boolean;
 }
-export interface SceneCtx { stage: Stage; texture(url: string, o?: { data?: boolean }): Promise<THREE.Texture>; mesh(name: string): Promise<Record<string, THREE.BufferGeometry>>; relabel(): void; reduced: boolean; theme(): 'light' | 'dark' }
+export interface SceneCtx { stage: Stage; texture(url: string, o?: { data?: boolean }): Promise<THREE.Texture>; mesh(name: string): Promise<Record<string, THREE.BufferGeometry>>; relabel(): void; /** Changes parameters from inside a running simulation, as a control would. */ set(p: ParamValues): void; reduced: boolean; theme(): 'light' | 'dark' }
 /** Direct manipulation of the model. x, y are stage pixels; `ray` is in world space for the pane under the pointer. */
 export interface PointerInput { phase: 'hover' | 'down' | 'move' | 'up' | 'leave'; x: number; y: number; ray: THREE.Ray; pane: number }
 export interface SceneView {
@@ -21,6 +21,10 @@ export interface SceneView {
   tick?(dt: number, i: SceneInput): boolean;
   overlayTick?(dt: number, i: SceneInput): boolean;
   overlay?: boolean;
+  /** Arranges itself differently on tall screens: updated again whenever the stage changes shape. */
+  responsive?: boolean;
+  /** Numbers behind the picture, for automated checks. */
+  probe?(): Record<string, unknown>;
   /** One-off events from `trigger` controls. */
   trigger?(name: string, i: SceneInput): void;
   /** Return true on 'down' to take the gesture (the camera stays put), or parameter changes to apply. */
@@ -64,12 +68,13 @@ export class SceneHost {
     this.stage = new Stage(canvas, host); const s = this.stage; s.prewarm([tissue({ color: '#fff' }), tissue({ color: '#fff', double: true })]); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; this.labels = new LabelLayer(layer, s); this.labels.body = () => this.body(); this.labels.onSelect = id => this.onSelect?.(id);
     s.onPick = id => this.onSelect?.(id); s.onFrame = () => this.labels.update(); s.onIdle = () => this.labels.update(true); s.onHover = id => { canvas.style.cursor = this.view?.cursor ?? (id ? 'pointer' : 'grab'); };
     s.onPointer = e => { if (!this.input || !this.view?.pointer) return false; const r = this.view.pointer(e, this.input); if (r && typeof r === 'object') { this.onParams?.(r); return true; } return r === true; }; s.onPose = (p, user) => { if (user) this.onPose?.(p); };
+    s.onResize = () => { if (this.view?.responsive && this.input && !this.busy) void this.update(this.input); };
     s.tick = dt => { const m = this.view?.tick?.(dt, this.input!) ?? false; if (m && this.input) { s.setBounds(this.view!.bounds(this.input)); } return m; }; s.overlayTick = dt => (this.input?.playing !== false && this.view?.overlayTick?.(dt, this.input!)) || false;
   }
   theme: 'light' | 'dark' = 'light';
   setTheme(t: 'light' | 'dark') { this.theme = t; ACCENT.value.set(t === 'dark' ? '#4fd0cf' : '#0b8a92'); this.stage.touch(); }
   private ctx(): SceneCtx {
-    return { stage: this.stage, reduced: this.stage.reduced, theme: () => this.theme, relabel: () => { if (this.view && this.input) { this.labels.set(this.view.labels(this.input), this.input.labels, this.input.selected); } },
+    return { stage: this.stage, reduced: this.stage.reduced, theme: () => this.theme, set: p => this.onParams?.(p), relabel: () => { if (this.view && this.input) { this.labels.set(this.view.labels(this.input), this.input.labels, this.input.selected); } },
       mesh: n => { const k = `mesh:${n}`; if (!cache.has(k)) cache.set(k, loadMesh(n).catch(e => { cache.delete(k); throw e; })); return (cache.get(k) as Promise<Record<string, THREE.BufferGeometry>>).then(r => Object.fromEntries(Object.entries(r).map(([a, g]) => [a, g.clone()]))); },
       texture: async (url, o) => { const t = await new THREE.TextureLoader().loadAsync(url); t.colorSpace = o?.data ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8; this.textures.add(t); return t; } };
   }

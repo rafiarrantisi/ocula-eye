@@ -16,7 +16,7 @@ export function Controls({ specs, defs, params, step, lang, set, trigger, visit 
     if (c.kind === 'trigger') return <button type="button" key={i} className="oc-act" onClick={() => trigger?.(c.name)}>{t}</button>;
     if (c.kind === 'link') return <button type="button" key={i} className="oc-act oc-link" onClick={() => { const to = c.to(params, step); visit?.(to.scene, linkSearch(to), to.step); }}>{t}<ArrowUpRight aria-hidden="true" /></button>;
     if (c.kind === 'toggle') return <button type="button" key={i} className="oc-tgl" aria-pressed={Boolean(params[c.param])} onClick={() => set({ [c.param]: !params[c.param] })}>{t}</button>;
-    if (c.kind === 'range') return <RangeControl spec={specs[c.param]} key={i} def={c} label={t} value={Number(params[c.param])} lang={lang} set={set} />;
+    if (c.kind === 'range') return <RangeControl spec={specs[c.param]} key={i} def={c} label={t} value={Number(params[c.param])} max={c.max?.(params)} lang={lang} set={set} />;
     const val = params[c.param], pick = (v: string) => { const o = c.options.find(x => String(x.value) === v)!; set({ [c.param]: o.value }); };
     if (c.kind === 'select') return <label key={i}><span className="nm">{t}</span><select value={String(val)} onChange={e => pick(e.target.value)}>{c.options.map(o => <option key={o.value} value={String(o.value)}>{tr(o.label, lang)}</option>)}</select></label>;
     return <div key={i} className="oc-seg" role="group" aria-label={t}>{c.options.map(o => <button type="button" key={o.value} aria-pressed={o.value === val} onClick={() => pick(String(o.value))}>{tr(o.label, lang)}</button>)}</div>;
@@ -24,9 +24,9 @@ export function Controls({ specs, defs, params, step, lang, set, trigger, visit 
 }
 /** The state another topic opens with, in the same form as a shared link. */
 export function linkSearch({ scene, step, params }: { scene: string; step?: number; params: ParamValues }): string { const q = new URLSearchParams({ scene }); if (step) q.set('step', String(step)); for (const [k, v] of Object.entries(params)) q.set(`p.${k}`, typeof v === 'boolean' ? (v ? '1' : '0') : String(typeof v === 'number' ? Number(v.toFixed(4)) : v)); q.set('v', '1'); return `?${q}`; }
-function RangeControl({ spec, def, label, value, lang, set }: { spec: SceneDef['params'][string] | undefined; def: Extract<ControlDef, { kind: 'range' }>; label: string; value: number; lang: TeachLang; set: (p: ParamValues) => void }) {
-  if (spec?.kind !== 'number') return null; const p = (value - spec.min) / (spec.max - spec.min) * 100;
-  return <label><span className="nm">{label}</span><input type="range" aria-label={label} min={spec.min} max={spec.max} step={spec.step} value={value} style={{ '--p': `${p}%` } as React.CSSProperties} onChange={e => set({ ...(def.set ?? {}), [def.param]: Number(e.target.value) })} /><output>{def.format ? def.format(value, lang) : value}</output></label>;
+function RangeControl({ spec, def, label, value: raw, max, lang, set }: { spec: SceneDef['params'][string] | undefined; def: Extract<ControlDef, { kind: 'range' }>; label: string; value: number; max?: number; lang: TeachLang; set: (p: ParamValues) => void }) {
+  if (spec?.kind !== 'number') return null; const top = max ?? spec.max, value = Math.min(raw, top), p = (value - spec.min) / (top - spec.min) * 100;
+  return <label><span className="nm">{label}</span><input type="range" aria-label={label} min={spec.min} max={top} step={spec.step} value={value} style={{ '--p': `${p}%` } as React.CSSProperties} onChange={e => set({ ...(def.set ?? {}), [def.param]: Number(e.target.value) })} /><output>{def.format ? def.format(value, lang) : value}</output></label>;
 }
 export function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) { return <details className="oc-fold" open={open}><summary>{title}<ChevronDown /></summary><div className="bd">{children}</div></details>; }
 export function Sheet({ title, sub, left, onClose, close, children }: { title: string; sub?: string; left?: boolean; onClose: () => void; close: string; children: ReactNode }) {

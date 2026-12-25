@@ -27,6 +27,7 @@ export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(22, 1, 1, 4000);
   controls: OrbitControls; panes: Pane[] = []; mode: PaneMode = 'single'; wipe = .5;
   key = new THREE.DirectionalLight('#fff4e6', 2.15); dome = new THREE.DirectionalLight('#eaf2ff', 1.0); rim = new THREE.DirectionalLight('#dfeaff', .8);
+  onResize?: () => void;
   /** Offers pointer gestures to the subject first; true = taken, the camera ignores it. */
   onPointer?: (e: PointerInput) => boolean; private grabbed = false;
   onPose?: (p: CameraPose, user: boolean) => void; onPick?: (id: string | null) => void; onHover?: (id: string | null) => void; onFrame?: () => void; onIdle?: () => void;
@@ -124,7 +125,7 @@ export class Stage {
     this.rtL = new THREE.WebGLRenderTarget(W, H, { ...o, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true, samples: 4, resolveDepthBuffer: false, resolveStencilBuffer: false }); // depth is never read back; resolving it cost 60–90 % of a frame on an integrated GPU
     this.rtS = new THREE.WebGLRenderTarget(W, H, { ...o, stencilBuffer: true }); this.rtA = new THREE.WebGLRenderTarget(W, H, { ...o, type: THREE.FloatType, depthBuffer: false }); this.rtB = this.rtA.clone();
     this.idW = Math.round(w / 2); this.idH = Math.round(h / 2); this.rtId = new THREE.WebGLRenderTarget(this.idW, this.idH, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, stencilBuffer: true }); this.idBuf = [new Uint8Array(this.idW * this.idH * 4), new Uint8Array(this.idW * this.idH * 4)];
-    this.updateOffset(); this.refit(0); this.touch();
+    this.updateOffset(); this.refit(0); this.touch(); this.onResize?.();
   }
 
   /* ── loop ── */
@@ -160,7 +161,8 @@ export class Stage {
   private dir(x: number, y: number, z: number) { const b = this.basis(); return b.x.multiplyScalar(x).addScaledVector(b.y, y).addScaledVector(b.z, z).normalize(); }
   private live() {
     this.camera.updateMatrixWorld(); this.aim(this.key, this.dir(-.52, .72, .62)); this.aim(this.dome, this.dir(.25, .55, .75)); this.aim(this.rim, this.dir(.7, .35, -.75));
-    this.key.shadow.needsUpdate = true; this.key.shadow.intensity = .82; this.dome.shadow.intensity = 0; STUDIO.uEnvK.value = 1; STUDIO.uLive.value = 1; this.shadowDirty = false;
+    // A shadow sampler without a depth map makes the driver reject every draw, so the dome's map is drawn once even though live frames ignore it.
+    this.key.shadow.needsUpdate = true; this.dome.shadow.needsUpdate = !this.dome.shadow.map; this.key.shadow.intensity = .82; this.dome.shadow.intensity = 0; STUDIO.uEnvK.value = 1; STUDIO.uLive.value = 1; this.shadowDirty = false;
     this.camera.layers.enable(OVER); this.renderer.setRenderTarget(this.rtL); this.renderer.clear(); this.drawPanes(this.rtL);
     this.renderer.setRenderTarget(null); this.renderer.clear(); this.mOut.uniforms.a.value = this.rtL.texture; this.pass(this.mOut, null);
   }
@@ -192,7 +194,7 @@ export class Stage {
     const r = this.renderer, { w, h } = this.size, k = t ? t.width / w : 1, set = (x: number, W: number, vx = x, vw = W) => { if (t) { t.viewport.set(vx * k, 0, vw * k, h * k); t.scissor.set(x * k, 0, W * k, h * k); t.scissorTest = true; r.setRenderTarget(t); } else { r.setViewport(vx, 0, vw, h); r.setScissor(x, 0, W, h); r.setScissorTest(true); } };
     const ac = r.autoClear; r.autoClear = false;
     if (this.mode === 'single') { this.panes.forEach((p, i) => { p.root.visible = i === 0; }); set(0, w); r.render(this.scene, this.camera); }
-    else for (let i = 0; i < 2; i++) { this.panes.forEach((p, j) => { p.root.visible = i === j; }); if (this.mode === 'side') { const pw = this.paneW(); set(this.region.l + i * pw, pw); this.paneOffset(i); } else { const x = Math.round(w * this.wipe); if (i) set(x, w - x, 0, w); else set(0, x, 0, w); } for (const l of [this.key, this.dome]) l.shadow.needsUpdate = l.shadow.intensity > 0; r.render(this.scene, this.camera); }
+    else for (let i = 0; i < 2; i++) { this.panes.forEach((p, j) => { p.root.visible = i === j; }); if (this.mode === 'side') { const pw = this.paneW(); set(this.region.l + i * pw, pw); this.paneOffset(i); } else { const x = Math.round(w * this.wipe); if (i) set(x, w - x, 0, w); else set(0, x, 0, w); } for (const l of [this.key, this.dome]) l.shadow.needsUpdate = l.shadow.intensity > 0 || !l.shadow.map; r.render(this.scene, this.camera); }
     if (this.mode === 'side') this.paneOffset(0);
     if (t) { t.viewport.set(0, 0, t.width, t.height); t.scissor.set(0, 0, t.width, t.height); t.scissorTest = false; } else r.setScissorTest(false); r.autoClear = ac;
   }

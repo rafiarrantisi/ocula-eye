@@ -1,7 +1,7 @@
 // Structure and function computed from one cause: which nerve fibres are lost (claims C-SF-001 .. C-SF-007).
 // Angles follow nerveFibre.ts: 0 nasal, 90 superior, +/-180 temporal, -90 inferior, right eye.
 import { MM_PER_DEG, type Point } from './coords.ts';
-import { DISC_DEG, phi0At } from './nerveFibre.ts';
+import { phi0At } from './nerveFibre.ts';
 import { DISC_AT } from '../../anatomy/retina.ts';
 
 /** A group of bundles that has lost axons at the disc margin. */
@@ -60,8 +60,8 @@ export function meanOver(f: (a: number) => number, from = -180, to = 180, step =
 export function axonsLost(d: NerveDamage): number { return meanOver(a => axonLoss(d, a) * normalRnfl(a)) / meanOver(normalRnfl); }
 
 /* ── structure: neuroretinal rim ── */
-/** Disc and mean cup of normal eyes (Jonas 1988: disc 1.76 x 1.92 mm, cup 0.83 x 0.77 mm); the cup sits slightly up and temporal so the rim is widest below. */
-export const CUP = Object.freeze({ x: -0.055, y: 0.035, rx: 0.415, ry: 0.385 });
+/** Normal disc 1.76 x 1.92 mm with mean cup-to-disc ratios 0.39 horizontally and 0.34 vertically (Jonas 1988); the cup sits slightly up and temporal so the rim is widest below, then above, nasally and temporally. */
+export const CUP = Object.freeze({ x: -0.055, y: 0.035, rx: 0.343, ry: 0.326 });
 const rad = (a: number) => (a * Math.PI) / 180;
 export function discRadius(a: number): number { const c = Math.cos(rad(a)) / DISC_AT.rx, s = Math.sin(rad(a)) / DISC_AT.ry; return 1 / Math.hypot(c, s); }
 export function normalCupRadius(a: number): number { // distance from the disc centre to the cup edge along direction a

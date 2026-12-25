@@ -143,7 +143,7 @@ export default function OculaApp() {
     </header>
 
     {live && !gallery && <section ref={titleRef} className="oc-title" key={`${live.topic.id}:${s!.step}:${s!.selected ?? ''}`} style={panel && !small ? { left: 380 } : undefined}><h1>{title}</h1>{about?.sub && s?.selected && <p className="lat">{about.sub}</p>}
-      {reads.length > 0 && <dl className="oc-reads" aria-live="polite">{reads.map(r => <div key={r.label.id} className={r.tone ?? ''}><dt>{tr(r.label, lang)}</dt><dd>{lang === 'id' ? r.value.replace(/(\d)\.(\d)/g, '$1,$2') : r.value}</dd></div>)}</dl>}</section>}
+      {reads.length > 0 && <dl className="oc-reads" aria-live="polite">{reads.map(r => <div key={r.label.id} className={r.tone ?? ''}><dt>{tr(r.label, lang)}</dt><dd>{typeof r.value !== 'string' ? tr(r.value, lang) : lang === 'id' ? r.value.replace(/(\d)\.(\d)/g, '$1,$2') : r.value}</dd></div>)}</dl>}</section>}
     {Inset && ep && !gallery && <Inset {...ep} />}
 
     {live && <nav className="oc-rail" aria-label={t.tools} style={sheet && !small ? { right: 418 } : undefined}>

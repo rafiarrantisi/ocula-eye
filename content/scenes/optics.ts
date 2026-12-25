@@ -32,6 +32,7 @@ export const def: SceneDef = {
     { kind: 'range', param: 'lens', label: { id: 'Lensa kacamata', en: 'Spectacle lens' }, format: v => fmtD(v), set: { corr: true } },
     { kind: 'action', label: { id: 'Koreksi penuh', en: 'Full correction' }, run: p => { const r = refraction(Number(p.al)); return r.ok ? { lens: Math.round(r.value.spectacleD * 4) / 4, corr: true } as ParamValues : {} as ParamValues; }, when: p => !p.corr },
     { kind: 'action', label: { id: 'Lepas lensa', en: 'Remove lens' }, run: () => ({ corr: false, lens: 0 }), when: p => Boolean(p.corr) },
+    { kind: 'link', label: { id: 'Lewat mata pasien', en: 'Patient’s view' }, to: p => { const r = refraction(Number(p.al)); return { scene: 'patient-view', step: 7, params: { ref: r.ok ? Math.max(-8, Math.min(5, Math.round(r.value.spectacleD * 2) / 2)) + 0 : 0 } }; }, when: (p, s) => s > 0 && !p.corr && Math.abs(Number(p.al) - 24.2) > 0.3 },
   ],
   guard: true,
   readout: p => {

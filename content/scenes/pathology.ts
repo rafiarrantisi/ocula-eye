@@ -1,3 +1,4 @@
+import type { ParamValues } from '../../lib/domain/teach/sceneState.ts';
 import type { SceneDef, L10n } from './types.ts';
 
 export const DISEASES = ['poag', 'pacg', 'cataract', 'dr', 'amd', 'rd', 'cornea'] as const;
@@ -22,6 +23,7 @@ export const def: SceneDef = {
     { kind: 'segment', param: 'cor', label: { id: 'Penyakit', en: 'Disease' }, options: [{ value: 'cone', label: { id: 'Keratokonus', en: 'Keratoconus' } }, { value: 'fuchs', label: { id: 'Distrofi Fuchs', en: 'Fuchs dystrophy' } }], when: (_, s) => s === 6 },
     { kind: 'segment', param: 'cmp', label: { id: 'Tampilan', en: 'View' }, options: [{ value: 'side', label: { id: 'Berdampingan', en: 'Side by side' } }, { value: 'wipe', label: { id: 'Geser', en: 'Wipe' } }, { value: 'single', label: { id: 'Patologis saja', en: 'Disease only' } }] },
     { kind: 'toggle', param: 'hi', label: { id: 'Sorot temuan', en: 'Highlight findings' }, when: (_, s) => s === 3 },
+    { kind: 'link', label: { id: 'Lewat mata pasien', en: 'Patient’s view' }, to: (p, s) => ({ scene: 'patient-view', step: s === 2 ? 3 : s === 4 ? 2 : 4, params: (s === 2 ? { cat: String(p.cat), ls: { nuclear: 1.22, cortical: 1.26, psc: 1.48 }[String(p.cat)] ?? 1.48 } : s === 4 ? { amd: p.amd === 'atrophy' ? 'ga' : p.amd === 'neo' ? 'neo' : 'dry' } : { ret: 'rd' }) as ParamValues }), when: (_, s) => s === 2 || s === 4 || s === 5 },
   ],
   compare: () => true,
   steps: [

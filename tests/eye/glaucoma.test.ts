@@ -9,7 +9,7 @@ describe('normal structure reproduces the published values', () => {
   });
   it('RNFL peaks lie superotemporal and inferotemporal, the inferior one higher', () => { expect(G.normalRnfl(G.PEAKS.inferior)).toBeGreaterThan(G.normalRnfl(G.PEAKS.superior)); expect(G.normalRnfl(G.PEAKS.superior)).toBeGreaterThan(G.normalRnfl(60)); });
   it('disc and cup diameters (Jonas 1988) and rim order inferior > superior > nasal > temporal', () => {
-    expect(G.discRadius(0) * 2).toBeCloseTo(1.76, 2); expect(G.discRadius(90) * 2).toBeCloseTo(1.92, 2); expect(G.normalCupRadius(0) + G.normalCupRadius(180)).toBeCloseTo(0.83, 1); expect(G.verticalCupDisc(G.HEALTHY)).toBeCloseTo(0.4, 1);
+    expect(G.discRadius(0) * 2).toBeCloseTo(1.76, 2); expect(G.discRadius(90) * 2).toBeCloseTo(1.92, 2); expect((G.normalCupRadius(0) + G.normalCupRadius(180)) / 1.76).toBeCloseTo(0.39, 2); expect(G.verticalCupDisc(G.HEALTHY)).toBeCloseTo(0.34, 2);
     const [i, s, n, t] = [-90, 90, 0, 180].map(a => G.rimWidth(G.HEALTHY, a)); expect(i).toBeGreaterThan(s); expect(s).toBeGreaterThan(n); expect(n).toBeGreaterThan(t);
   });
 });

@@ -16,12 +16,12 @@ export interface StepDef {
   /** Parameter values applied when the step is entered (deterministic replay). */
   set?: ParamValues;
 }
-export type Representation = 'anatomical' | 'schematic' | 'quantitative-model' | 'qualitative-animation' | 'synthetic-image' | 'geometric-section';
+export type Representation = 'anatomical' | 'schematic' | 'quantitative-model' | 'qualitative-animation' | 'synthetic-image' | 'geometric-section' | 'perception' | 'demonstration';
 export type Group = 'living' | 'anatomy' | 'micro' | 'optics' | 'physiology' | 'clinical' | 'neuro';
 
 type When = (p: ParamValues, step: number) => boolean;
 export type ControlDef =
-  | { kind: 'range'; param: string; label: L10n; format?: (v: number, lang: TeachLang) => string; when?: When; set?: ParamValues }
+  | { kind: 'range'; param: string; label: L10n; /** Lower upper limit in some states. */ max?: (p: ParamValues) => number; format?: (v: number, lang: TeachLang) => string; when?: When; set?: ParamValues }
   | { kind: 'segment' | 'select'; param: string; label: L10n; options: { value: string | number; label: L10n }[]; when?: When }
   | { kind: 'toggle'; param: string; label: L10n; when?: When }
   | { kind: 'action'; label: L10n; run: (p: ParamValues) => ParamValues; when?: When }
@@ -29,7 +29,7 @@ export type ControlDef =
   | { kind: 'trigger'; name: string; label: L10n; when?: When }
   /** Opens another topic with the same physiological state, e.g. this eye's damage seen through the patient's eyes. */
   | { kind: 'link'; label: L10n; to: (p: ParamValues, step: number) => { scene: string; step?: number; params: ParamValues }; when?: When };
-export interface Readout { label: L10n; value: string; tone?: 'main' | 'warn' }
+export interface Readout { label: L10n; value: string | L10n; tone?: 'main' | 'warn' }
 
 export interface SceneDef {
   id: string; group: Group; title: L10n; short: L10n;

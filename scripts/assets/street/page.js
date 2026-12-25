@@ -1,0 +1,10 @@
+import { Tracer } from './tracer.js';
+import { drawAtlas } from './materials.js';
+import { denoise } from './denoise.js';
+let T = null;
+const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r; };
+window.load = async name => { await document.fonts.load('800 100px "Plus Jakarta Sans Variable"'); const head = await (await get(`/work/${name}.json`)).json(); let buf = await (await get(`/work/${name}.bin`)).arrayBuffer(), o = 0; const F = n => { const a = new Float32Array(buf, o, n); o += n * 4; return a; }; const mesh = { p: { out: F(head.tris * 9) }, q: { out: F(head.tris * 12) }, u: { out: F(head.tris * 6) } }; T ??= new Tracer(document.querySelector('canvas')); const t = performance.now(); T.scene(mesh, head.mats, head.lights, drawAtlas(document)); buf = null; return `${head.tris} triangles, ${head.mats.length} materials, ${head.lights.length} lights, ${Math.round(performance.now() - t)} ms`; };
+window.progress = '';
+window.shoot = async (o, out) => { const r = await T.render(o, (s, t, tile, e) => { window.progress = `${s}/${o.spp} spp, ${t.toFixed(0)} s, tile ${tile}, ${e.toFixed(0)} ms`; }); for (const k of ['color', 'albedo', 'normal']) { if (o.only && !o.only.includes(k)) continue; await fetch(`/save/${out}.${k}`, { method: 'POST', body: r[k]() }); } return { W: r.W, H: r.H, spp: r.spp, seconds: r.seconds }; };
+/** Filters renders `a` and `b` (same view, different seeds) into `out`.clean = linear rgb + vergence. */
+window.clean = async (a, b, out, opt) => { const f = async (n, k) => new Float32Array(await (await get(`/work/${n}.${k}.f32`)).arrayBuffer()), m = await (await get(`/work/${a}.meta`)).json(), mean = async k => { const x = await f(a, k), y = await f(b, k); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; return x; }; const r = denoise({ W: m.W, H: m.H, a: await f(a, 'color'), b: await f(b, 'color'), alb: await mean('albedo'), nor: await mean('normal') }, opt); await fetch(`/save/${out}.clean`, { method: 'POST', body: r }); return { W: m.W, H: m.H }; };

@@ -81,11 +81,13 @@ export async function launch({ width = 1366, height = 768, extraArgs = [] } = {}
 }
 
 /** Collects named checks; every check records its own evidence string. */
-export function recorder() {
+/** `only` (ids such as T-21) limits a run to a few checks. */
+export function recorder(only = []) {
   const results = [];
   return {
     results,
     async check(id, name, fn) {
+      if (only.length && !only.includes(id)) return;
       try { const evidence = await fn(); results.push({ id, name, status: 'PASS', evidence }); }
       catch (e) { results.push({ id, name, status: 'FAIL', evidence: String(e.message ?? e) }); }
     },
