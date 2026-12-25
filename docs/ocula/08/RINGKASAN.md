@@ -1,6 +1,6 @@
 # Ocula 08: satu mata yang hidup
 
-Status: kandidat untuk ditinjau. Belum ditelaah dokter spesialis mata dan belum ditayangkan ke production.
+Status: ditayangkan ke production atas permintaan pemilik. Belum ditelaah dokter spesialis mata.
 
 ## Yang baru
 
@@ -80,6 +80,10 @@ Daftar lengkap: [BIBLIOGRAFI.md](BIBLIOGRAFI.md) dan `BUKTI.csv`.
 - `npm run test:domain`, `npx tsc --noEmit`, `npm run lint`, `npm run evidence:validate`, `npm run content:validate`.
 - `npm run qa:visual`: setiap langkah dibuka dan diperiksa apakah ada teks terpotong atau bertumpuk.
 - `npm run qa:teaching`: alur mengajar. Sepuluh alur baru menguji modul ini, misalnya mengetuk arteri untuk menyumbatnya, RAPD yang muncul dari kerusakan saraf, dan deviasi sekunder yang lebih besar daripada primer.
+
+## Performa
+
+Diukur di laptop Vega 8, 1366×768, saat satu inti CPU dipakai program lain: 60 FPS untuk glaukoma, pandangan pasien, aliran darah, zat warna, senter berayun, nistagmus, dan demonstrasi mata sendiri; 45 FPS untuk sel retina (95% bingkai di bawah 50 ms). Resolusi diturunkan otomatis selama gerakan bila perlu.
 
 ## Biaya dan privasi
 

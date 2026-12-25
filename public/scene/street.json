@@ -24,7 +24,7 @@
   ],
   "encoding": "veil(s=1) = vmax * value^4, same units as L; use linear filtering on the decoded value",
   "day": 0.019661,
-  "night": 3.08062,
+  "night": 2.93249,
   "floorDeg": 0.5
  },
  "points": {

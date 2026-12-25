@@ -22,7 +22,8 @@ for (const [name, path] of jobs) {
   if (Date.now() - t0 > budget) { bad.push(['run', 'time budget reached', `${done}/${jobs.length} views checked`]); break; } done++;
   const url = `http://localhost:${port}${path}&lang=${lang}&labels=${labels}${drawer ? `&drawer=${drawer}` : ''}`;
   // first view loads the page, the rest move through the app itself: the way a lecturer does
-  if (name === jobs[0][0]) await p.goto(url, 20); else { await p.eval(`const u=new URL('${url}');ocula.open(u.pathname,u.search)`); await p.sleep(260); } let ok = true; const want = name.startsWith('atlas') ? 'atlas' : name.replace(/-\d+$/, ''), stepNo = new URL(url).searchParams.get('step') ?? '0'; try { await p.waitFor('document.querySelector(".oc")?.dataset.status==="ready"&&!ocula.busy&&ocula.id==="${want}"&&document.querySelector(".oc").dataset.topic==="${want}"&&document.querySelector(".oc").dataset.step==="${stepNo}"&&ocula.stage.samplesDone>=16'.replaceAll('${want}', want).replace('${stepNo}', stepNo), 14000); } catch { ok = false; bad.push([name, 'not ready', await p.eval('return document.querySelector(".oc")?.dataset.status??"no app"')]); }
+  if (name === jobs[0][0]) await p.goto(url, 20); else { await p.eval(`const u=new URL('${url}');ocula.open(u.pathname,u.search)`); await p.sleep(260); } let ok = true; const want = name.startsWith('atlas') ? 'atlas' : name.replace(/-\d+$/, ''), stepNo = new URL(url).searchParams.get('step') ?? '0'; const still = 'document.querySelector(".oc")?.dataset.status==="ready"&&!ocula.busy&&ocula.id==="${want}"&&document.querySelector(".oc").dataset.topic==="${want}"&&document.querySelector(".oc").dataset.step==="${stepNo}"&&ocula.stage.samplesDone>=16'.replaceAll('${want}', want).replace('${stepNo}', stepNo); let paused = false; try { try { await p.waitFor(still, 7000); } catch { paused = true; await p.key(' ', 'Space', 32); await p.waitFor(still, 14000); } // some simulations never rest by themselves
+   } catch { ok = false; bad.push([name, 'not ready', await p.eval('return document.querySelector(".oc")?.dataset.status??"no app"')]); }
   if (present) { await p.eval(`document.querySelector('.oc-cta').click()`); await p.sleep(900); }
   if (ok) {
     const r = await p.eval(`const L=ocula.labels.report(),st=ocula.stage,W=st.size.w,H=st.size.h,o=[];
@@ -35,6 +36,7 @@ for (const [name, path] of jobs) {
     for (const x of r.issues) bad.push([name, ...x]); if (r.fill < .8) small.push([name, r.fill]);
   }
   if (out) await p.screenshot(`${out}/${name}.png`);
+  if (paused) await p.key(' ', 'Space', 32);
 }
 process.stdout.write('');
 const errs = [...new Set(p.consoleErrors)]; await p.close();

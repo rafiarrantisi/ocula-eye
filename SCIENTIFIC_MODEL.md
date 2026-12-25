@@ -35,10 +35,25 @@ The app labels every scene with one of these and explains it under "Batas model"
 - The macular section, the foveal cut and the scan line use one thickness table (`lib/anatomy/retina.ts`).
 - Lesions follow published grading: mild NPDR is microaneurysms only; severe NPDR follows the 4-2-1 rule (C-DR-003).
 
+## The living eye
+
+`lib/domain/eye/` holds the models behind the topics in the group "Mata hidup". They are pure functions with unit tests, and every constant names its source.
+
+| Topic | Model | Main sources |
+|---|---|---|
+| Glaucoma | Nerve fibre paths give the disc angle of each retinal point; axon loss by angle gives rim, RNFL and field | Jansonius 2009, Hood 2007, checked against Turpin & McKendrick 2021 |
+| Patient view | Field loss, straylight, defocus, pupil size and double images applied to a street in linear light | Vos 2003, Van den Berg 2007, Watson & Yellott 2012, Anderson 2008, Fletcher 2012 |
+| Retinal flow | Poiseuille network with in-vivo viscosity and a capillary bed; dye carried by the solved flow | Guidoboni 2014 with its 2015 erratum, Pries 1994, An 2021 |
+| Pupils | Unified resting size, delay and rate model per eye with afferent, sphincter and dilator factors | Watson & Yellott 2012, Schepelmann 2026, Kerrison 2001 |
+| Eye movements | Saccade generator, pursuit, VOR and integrator; six muscle forces for palsies | Avramidis 2017, Guadron 2023, Robinson 1975 through Clement 1985 |
+| Responding retina | Cone phototransduction equations, difference-of-Gaussians fields, dark adaptation | Angueyra 2022, Croner & Kaplan 1995, Wool 2018, Patryas 2013, Gaffney 2011 |
+
+The state carries over: nerve damage reaches the patient view and the pupils, a blocked vessel and a palsy reach the patient view. What patients see is an illustration driven by numbers, not a measurement. Comparisons with published values are in [docs/ocula/08/RINGKASAN.md](docs/ocula/08/RINGKASAN.md).
+
 ## Known limits
 
 - Most claims rest on a single source, often a review.
-- Not modelled: macular sparing, off-centre chiasmal lesions, partial nerve palsies, corneal asphericity, astigmatism, blood flow, tissue mechanics.
+- Not modelled: macular sparing, off-centre chiasmal lesions, corneal asphericity, astigmatism, tissue mechanics, autoregulation and pulsation of blood flow, the otoliths and convergence.
 - Interventions show principles only: no doses, no operative steps.
 
 ## Verification

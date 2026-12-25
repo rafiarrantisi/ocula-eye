@@ -5,8 +5,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch } from '../qa/cdp.mjs';
 import { allScenes } from '../../content/scenes/index.ts';
 
-const port = process.argv[2] ?? 4173, W = 1280, H = 800, OUT = 'public/posters', BEST = { pathology: 3, 'pupil-block': 1, 'dr-mechanism': 1, 'pupil-reflex': 1, 'visual-pathway': 0, interventions: 2, glaucoma: 1, 'patient-view': 0, 'retinal-flow': 3, 'pupil-dynamics': 3, 'eye-movement': 0, 'live-retina': 2, 'own-eyes': 0 }, only = process.argv.slice(3);
-const jobs = [...allScenes.map(s => [s.id, s.id === 'atlas' ? '/' : '/ajar', s.id === 'atlas' ? '?v=1' : `?scene=${s.id}&step=${BEST[s.id] ?? 0}&v=1`]), ['orbit', '/', '?p.ctx=orbit&v=1']].filter(([id]) => !only.length || only.includes(id));
+const port = process.argv[2] ?? 4173, W = 1280, H = 800, OUT = 'public/posters', BEST = { pathology: 3, 'pupil-block': 1, 'dr-mechanism': 1, 'pupil-reflex': 1, 'visual-pathway': 0, interventions: 2, glaucoma: 1, 'patient-view': 0, 'retinal-flow': 3, 'pupil-dynamics': 3, 'eye-movement': 0, 'live-retina': 2 }, only = process.argv.slice(3);
+// own-eyes is drawn outside the canvas, so its poster is a hand-made picture of the blind spot test
+const jobs = [...allScenes.filter(s => s.id !== 'own-eyes').map(s => [s.id, s.id === 'atlas' ? '/' : '/ajar', s.id === 'atlas' ? '?v=1' : `?scene=${s.id}&step=${BEST[s.id] ?? 0}&v=1`]), ['orbit', '/', '?p.ctx=orbit&v=1']].filter(([id]) => !only.length || only.includes(id));
 mkdirSync(OUT, { recursive: true });
 const p = await launch({ width: W, height: H });
 await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
